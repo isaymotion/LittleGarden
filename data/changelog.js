@@ -5,6 +5,12 @@
    and "Latest version" in the footer of index.html. */
 window.APP_CHANGELOG = [
   {
+    version: '2.7.0', date: '2026-12-06', title: 'Full screen from the sidebar button',
+    items: [
+      { type: 'feature', text: 'On iPad and computers the sidebar button now has a third step: press it once to hide the sidebar, again for full screen (top bar, sidebar, chapter contents and bottom tabs all hidden), and the floating button in the same corner, or Esc, brings everything back. On iPad held upright the button goes straight to full screen. Your place on the page stays put each time.' }
+    ]
+  },
+  {
     version: '2.6.2', date: '2026-11-23', title: 'Rename a payment method',
     items: [
       { type: 'feature', text: 'Payment methods can be renamed: tap ✎ beside one in Budget and income. Expenses, recurring items and subscriptions already paid with it change to the new name too, so Insights keeps them together. A renamed GCash keeps its blue.', href: '#/budget' }
