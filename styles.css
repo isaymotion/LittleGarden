@@ -375,7 +375,7 @@ body{min-height:100vh;display:flex;flex-direction:column}
 .nav-backdrop{display:none}
 .badge{display:inline-block;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#d98d4b;color:#fff;font:700 .72rem/20px var(--sans);text-align:center;font-variant-numeric:tabular-nums}
 .badge[hidden]{display:none}
-@media (max-width:1099px){
+@media (max-width:999px){
   .menu-btn{display:grid}.collapse-btn{display:none}
   .sidenav,.nav-collapsed .sidenav{display:block;position:fixed;top:0;left:0;bottom:0;height:auto;z-index:90;width:min(330px,88vw);transform:translateX(-102%);transition:transform .25s cubic-bezier(.2,.7,.2,1);padding-top:env(safe-area-inset-top,0px);visibility:hidden}
   body.drawer-open .sidenav{transform:none;visibility:visible;box-shadow:18px 0 48px rgba(10,30,20,.3)}
@@ -390,7 +390,7 @@ body{min-height:100vh;display:flex;flex-direction:column}
 
 /* ---- Phone and tablet bottom tab bar ---- */
 .tabbar{display:none}
-@media (max-width:1099px){
+@media (max-width:999px){
   .tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:70;background:var(--paper);border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -6px 24px -14px rgba(10,30,20,.35);transition:transform .22s cubic-bezier(.2,.7,.2,1),box-shadow .22s}
   body.tabbar-hidden .tabbar{transform:translateY(105%);box-shadow:none}
   .tabbar a,.tabbar button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;padding:6px 2px;border:0;background:none;color:var(--ink-3);text-decoration:none;font:650 .7rem/1 var(--sans);cursor:pointer}
@@ -740,7 +740,7 @@ body.pay-viewer-open{overflow:hidden}
 /* ---------- Full screen: third press of the sidebar button (iPad and desktop) ----------
    html.focus-mode hides every navigation bar so the page fills the screen; .focus-exit brings them back.
    html.nav-collapsed is also set while in full screen, so the "sidebar hidden" layouts apply. */
-@media (min-width: 721px) and (max-width: 1099px) { .collapse-btn { display: grid; } }   /* iPad portrait: button goes straight to full screen */
+@media (min-width: 721px) and (max-width: 999px) { .collapse-btn { display: grid; } }   /* iPad portrait: button goes straight to full screen */
 html.focus-mode .topbar,
 html.focus-mode .sidenav,
 html.focus-mode .nav-backdrop,
@@ -750,10 +750,16 @@ html.focus-mode .guide > .toc,
 html.focus-mode .guide-side { display: none !important; }
 html.focus-mode .guide,
 html.focus-mode .guide-grid { grid-template-columns: minmax(0, 1fr) !important; justify-items: center; }
+html.focus-mode { --wrap: none; --measure: none; }   /* full screen: the page uses the whole width */
+html.focus-mode .lib-main, html.focus-mode .drug-page, html.focus-mode .narrow, html.focus-mode #stage,
+html.focus-mode .sessrow, html.focus-mode .meter, html.focus-mode .g-block.timeline, html.focus-mode .bm-list,
+html.focus-mode .upd-list, html.focus-mode .teach-list, html.focus-mode .page__head, html.focus-mode .guide-main,
+html.focus-mode .lib-grid { max-width: none; }
+html.focus-mode .guide-grid { justify-items: stretch !important; }
 html.focus-mode .site-foot { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
 html.focus-mode body { padding-top: env(safe-area-inset-top, 0px); }
 .focus-exit {
-  position: fixed; z-index: 200; top: calc(12px + env(safe-area-inset-top, 0px)); left: calc(12px + env(safe-area-inset-left, 0px));
+  position: fixed; z-index: 200; top: calc(12px + env(safe-area-inset-top, 0px)); right: calc(14px + env(safe-area-inset-right, 0px));
   width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border-radius: 50%; cursor: pointer;
   border: 1px solid rgba(255,255,255,.22); background: var(--night, #1d2433); color: var(--night-ink, #fff);
   box-shadow: 0 6px 20px -6px rgba(0,0,0,.45); opacity: .92; transition: opacity .3s;
