@@ -42,6 +42,7 @@
     {name:"Beauty & Grooming", icon:"💇", area:"Health & care", color:"#b86b8a"},
     {name:"Clothes", icon:"👗", area:"Health & care", color:"#c47fa5"},
     {name:"Hobbies & Entertainment", icon:"🎨", area:"Lifestyle & other", color:"#b7a2d3"},
+    {name:"Gadgets", icon:"📱", area:"Lifestyle & other", color:"#c46b5a"},
     {name:"Education & Professional Development", icon:"📚", area:"Lifestyle & other", color:"#a6b9a0"},
     {name:"Professional Fees", icon:"🩺", area:"Lifestyle & other", color:"#c98a4b"},
     {name:"Books", icon:"📖", area:"Lifestyle & other", color:"#b9a04a"},
@@ -2300,7 +2301,7 @@
         <li>To install on iPhone or iPad, open this page in Safari, tap Share, then Add to Home Screen.</li>
       </ul>
       <section class="panel support-card" aria-labelledby="supportTitleAbout"><h2 id="supportTitleAbout">Enjoying Little Garden?</h2><p>It is free, with no ads and no tracking. If it helps you, you can buy me a coffee.</p><p><a class="btn" href="https://ko-fi.com/isaymotion" target="_blank" rel="noopener">♥ Support on Ko-fi</a></p></section>
-      <p class="about-text about-credit">App created by Isabella Navarro, MD. Latest version November 2026. <a href="mailto:isaymotion@gmail.com">isaymotion@gmail.com</a></p>
+      <p class="about-text about-credit">App created by Isabella Navarro, MD. Latest version December 2026. <a href="mailto:isaymotion@gmail.com">isaymotion@gmail.com</a></p>
     </section>`;
   }
 
