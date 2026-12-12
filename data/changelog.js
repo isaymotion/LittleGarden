@@ -5,6 +5,13 @@
    and "Latest version" in the footer of index.html. */
 window.APP_CHANGELOG = [
   {
+    version: '2.9.0', date: '2026-12-12', title: 'Gadgets category',
+    items: [
+      { type: 'feature', text: 'New category: 📱 Gadgets, for phones, tablets, laptops, chargers and other devices. It sits next to Hobbies & Entertainment and can have its own budget.' },
+      { type: 'correction', text: 'About now says “Latest version December 2026”, the same as the footer.', href: '#/about' }
+    ]
+  },
+  {
     version: '2.8.0', date: '2026-12-06', title: 'Sidebar on more iPads, keyboard shortcuts',
     items: [
       { type: 'feature', text: 'The sidebar now stays open beside the page from 1000px wide, so the 13-inch iPad held upright and the 10.2-inch iPad held sideways get it too. On a keyboard, Ctrl+\\ (Cmd+\\ on a Mac) presses the sidebar button and / jumps to search.' },
