@@ -43,7 +43,7 @@ with sync_playwright() as p:
         check(label+' news badge for existing user',pg.evaluate("n=>[...document.querySelectorAll('[data-badge=news]')].some(e=>!e.hidden&&e.textContent===String(n))",nlog-1))
         pg.screenshot(path=f'{OUT}/{label}-home.png')
         opts=pg.evaluate("[...document.querySelectorAll('#expenseCategory option')].map(o=>o.value)")
-        check(label+' 21 categories incl. new seven, Misc last',len(opts)==21 and all(c in opts for c in ['Travel','Rent & Housing','Subscriptions','Coffee & Snacks','Beauty & Grooming','Taxes & Government Fees','Professional Fees']) and 'Pets' in opts and opts[-1]=='Miscellaneous')
+        check(label+' 22 categories incl. new seven and Gadgets, Misc last',len(opts)==22 and 'Gadgets' in opts and all(c in opts for c in ['Travel','Rent & Housing','Subscriptions','Coffee & Snacks','Beauty & Grooming','Taxes & Government Fees','Professional Fees']) and 'Pets' in opts and opts[-1]=='Miscellaneous')
         check(label+' Travel in filter and budget',pg.evaluate("[...document.querySelectorAll('#categoryFilter option')].some(o=>o.value==='Travel') && [...document.querySelectorAll('#budgetCategoryFields label')].some(l=>l.textContent.includes('Travel'))"))
         check(label+' Ko-fi on Home and footer',pg.evaluate("!!document.querySelector('[data-view=home] .support-card a[href=\"https://ko-fi.com/isaymotion\"]') && !!document.querySelector('.support-line a[href=\"https://ko-fi.com/isaymotion\"]')"))
         # nav
