@@ -771,3 +771,15 @@ html.focus-mode body { padding-top: env(safe-area-inset-top, 0px); }
 .focus-exit:focus-visible { outline: 3px solid var(--focus, #8EC2FF); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .focus-exit { transition: none; } }
 @media print { .focus-exit { display: none !important; } }
+
+/* Colour themes (skins.js): when a skin is active, point this app's older token names at the skin's tokens. */
+:root[data-skin]{--sk-page:var(--paper);--sk-card:var(--surface)}
+:root[data-skin] body,:root[data-skin] .text-size-panel{--cream:var(--sk-page);--paper:var(--sk-card);--line:var(--rule);--deep:var(--accent);--deep-hover:var(--night-deep);--leaf:var(--accent);--sage:var(--tint);--sage-2:var(--side);--muted:var(--ink-3)}
+:root[data-skin][data-theme="dark"] input,:root[data-skin][data-theme="dark"] select,:root[data-skin][data-theme="dark"] textarea{background:var(--tint);color:var(--ink);border-color:var(--rule)}
+:root[data-skin][data-theme="dark"] .button-outline,:root[data-skin][data-theme="dark"] .icon-button{background:var(--tint);color:var(--ink);border-color:var(--rule)}
+:root[data-skin][data-theme="dark"] .button-quiet{color:var(--accent)}
+:root[data-skin][data-theme="dark"] .summary-card,:root[data-skin][data-theme="dark"] .total-card,:root[data-skin][data-theme="dark"] .chart-card{background:var(--surface);border-color:var(--rule)}
+:root[data-skin][data-theme="dark"] .count-pill,:root[data-skin][data-theme="dark"] .category-chip,:root[data-skin][data-theme="dark"] .tool-icon{background:var(--tint);color:var(--ink)}
+:root[data-skin][data-theme="dark"] th{background:var(--tint);color:var(--ink-2)}
+:root[data-skin][data-theme="dark"] .welcome{background:linear-gradient(115deg,var(--hero-a),var(--hero-b) 58%,var(--hero-c))}
+:root[data-skin][data-theme="dark"] .welcome-copy,:root[data-skin][data-theme="dark"] .eyebrow,:root[data-skin][data-theme="dark"] h1 em{color:var(--ink-2)}

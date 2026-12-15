@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const STORAGE_KEY = "little-garden-expenses-v1";
-  const KEYS = {views:"little-garden-saved-views",lastCategory:"little-garden-last-category",theme:"little-garden-theme",textSize:"little-garden-text-size",navCollapsed:"little-garden-nav-collapsed",seenNews:"little-garden-seen-news",importUndo:"little-garden-import-undo",lastBackup:"little-garden-last-backup",recovery:"little-garden-expenses-recovery",budgets:"little-garden-budgets",recurring:"little-garden-recurring",income:"little-garden-income-v1",lastMethod:"little-garden-last-method",backupSnooze:"little-garden-backup-snooze",payMe:"little-garden-pay-me-v1",methods:"little-garden-methods",trips:"little-garden-trips-v1",subs:"little-garden-subscriptions-v1",subsMigrated:"little-garden-subs-migrated",subsSkipped:"little-garden-subs-skipped"};
+  const KEYS = {views:"little-garden-saved-views",lastCategory:"little-garden-last-category",theme:"little-garden-theme",skin:"little-garden-skin",textSize:"little-garden-text-size",navCollapsed:"little-garden-nav-collapsed",seenNews:"little-garden-seen-news",importUndo:"little-garden-import-undo",lastBackup:"little-garden-last-backup",recovery:"little-garden-expenses-recovery",budgets:"little-garden-budgets",recurring:"little-garden-recurring",income:"little-garden-income-v1",lastMethod:"little-garden-last-method",backupSnooze:"little-garden-backup-snooze",payMe:"little-garden-pay-me-v1",methods:"little-garden-methods",trips:"little-garden-trips-v1",subs:"little-garden-subscriptions-v1",subsMigrated:"little-garden-subs-migrated",subsSkipped:"little-garden-subs-skipped"};
   const DEFAULT_METHODS = ["Cash","GCash","Card","Bank transfer","Other"];
   const NO_METHOD = "Not set";
   const methodColors = {"Cash":"#80a878","GCash":"#8099c5","Card":"#d98d8b","Bank transfer":"#e7b66c","Other":"#b7a2d3","Not set":"#a9b0a2"};
@@ -2038,11 +2038,11 @@
     const close=()=>{if(panel.hidden)return;panel.hidden=true;btn.setAttribute("aria-expanded","false");};
     const open=()=>{
       const cur=getTextSize();
-      panel.innerHTML=`<p class="text-size-panel__title">Text size</p><div class="seg">${TEXT_SIZES.map((z,i)=>`<label><input type="radio" name="textSize" value="${z[0]}"${cur===z[0]?" checked":""}><span style="font-size:${(0.82+i*0.1).toFixed(2)}rem">${z[1]}</span></label>`).join("")}</div>`;
+      panel.innerHTML=`<p class="text-size-panel__title">Text size</p><div class="seg">${TEXT_SIZES.map((z,i)=>`<label><input type="radio" name="textSize" value="${z[0]}"${cur===z[0]?" checked":""}><span style="font-size:${(0.82+i*0.1).toFixed(2)}rem">${z[1]}</span></label>`).join("")}</div>${window.Skins?Skins.pickerHTML("Colour"):""}`;
       panel.hidden=false;btn.setAttribute("aria-expanded","true");const f=panel.querySelector("input:checked");if(f)f.focus();
     };
     btn.addEventListener("click",e=>{e.stopPropagation();if(panel.hidden)open();else close();});
-    panel.addEventListener("change",e=>{if(e.target.name==="textSize")setTextSize(e.target.value);});
+    panel.addEventListener("change",e=>{if(e.target.name==="textSize")setTextSize(e.target.value);else if(e.target.name==="skin"&&window.Skins)Skins.set(e.target.value);});
     document.addEventListener("click",e=>{if(!panel.hidden&&!panel.contains(e.target)&&!btn.contains(e.target))close();});
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!panel.hidden){close();btn.focus();}});
     window.addEventListener("hashchange",close);
@@ -2285,7 +2285,7 @@
       <p class="about-text">A private monthly expense journal in Philippine pesos. Your entries stay in this browser on this device. There is no account, no server and no tracking, and the app keeps working offline once it has loaded.</p>
       <p class="about-text">Because everything is stored here, clearing this browser’s site data erases it. Export a backup now and then from <a href="#/tools">Tools and backup</a>.</p>
       <h3 class="about-h">Settings</h3>
-      <div class="about-card">${segGroup("theme","Theme",[["auto","Match device"],["light","Light"],["dark","Dark"]],getThemeMode())}${segGroup("aboutTextSize","Text size",TEXT_SIZES,getTextSize())}</div>
+      <div class="about-card">${segGroup("theme","Theme",[["auto","Match device"],["light","Light"],["dark","Dark"]],getThemeMode())}${segGroup("aboutTextSize","Text size",TEXT_SIZES,getTextSize())}${window.Skins?Skins.pickerHTML("Colour"):""}</div>
       <h3 class="about-h">Tips</h3>
       <ul class="about-list">
         <li>Tap ☰ for every screen. The arrows beside it go back and forward, and so does your phone’s Back button.</li>
@@ -2369,6 +2369,7 @@
 
   function initShell(){
     applyTheme(getThemeMode());
+    if(window.Skins)Skins.init({get:()=>lsGet(KEYS.skin)||"app",set:v=>{if(v==="app")lsDel(KEYS.skin);else lsSet(KEYS.skin,v);}});
     $("theme-btn").addEventListener("click",()=>setTheme({auto:"light",light:"dark",dark:"auto"}[getThemeMode()]));
     if(darkMQ){const onDevice=()=>applyTheme(getThemeMode());if(darkMQ.addEventListener)darkMQ.addEventListener("change",onDevice);else if(darkMQ.addListener)darkMQ.addListener(onDevice);}
     setTopVar();window.addEventListener("resize",setTopVar);
@@ -2377,7 +2378,8 @@
     window.addEventListener("popstate",e=>{fromHistory=!!(e.state&&typeof e.state.lgIdx==="number");});
     window.addEventListener("hashchange",()=>{syncHist();route({focus:true});});
     $("main").addEventListener("change",e=>{
-      if(e.target.name==="theme")setTheme(e.target.value);
+      if(e.target.name==="skin"&&window.Skins)Skins.set(e.target.value);
+      else if(e.target.name==="theme")setTheme(e.target.value);
       else if(e.target.name==="aboutTextSize")setTextSize(e.target.value);
     });
     shellReady=true;
