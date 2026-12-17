@@ -3,7 +3,7 @@ window.APP_META = {
   name: 'Little Garden',
   short: 'Little Garden',
   tagline: 'Monthly expense journal',
-  version: '2.10.0',
+  version: '2.11.0',
   kofi: 'https://ko-fi.com/isaymotion',   // support link shown in the footer
   repo: 'LittleGarden',
   attribution: 'App created by Isabella Navarro, MD. Latest version December 2026. isaymotion@gmail.com'
