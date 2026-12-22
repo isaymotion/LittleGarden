@@ -1,10 +1,10 @@
 (() => {
   "use strict";
   const STORAGE_KEY = "little-garden-expenses-v1";
-  const KEYS = {views:"little-garden-saved-views",lastCategory:"little-garden-last-category",theme:"little-garden-theme",skin:"little-garden-skin",textSize:"little-garden-text-size",navCollapsed:"little-garden-nav-collapsed",seenNews:"little-garden-seen-news",importUndo:"little-garden-import-undo",lastBackup:"little-garden-last-backup",recovery:"little-garden-expenses-recovery",budgets:"little-garden-budgets",recurring:"little-garden-recurring",income:"little-garden-income-v1",lastMethod:"little-garden-last-method",backupSnooze:"little-garden-backup-snooze",payMe:"little-garden-pay-me-v1",methods:"little-garden-methods",trips:"little-garden-trips-v1",subs:"little-garden-subscriptions-v1",subsMigrated:"little-garden-subs-migrated",subsSkipped:"little-garden-subs-skipped"};
-  const DEFAULT_METHODS = ["Cash","GCash","Card","Bank transfer","Other"];
+  const KEYS = {views:"little-garden-saved-views",lastCategory:"little-garden-last-category",theme:"little-garden-theme",skin:"little-garden-skin",textSize:"little-garden-text-size",navCollapsed:"little-garden-nav-collapsed",seenNews:"little-garden-seen-news",importUndo:"little-garden-import-undo",lastBackup:"little-garden-last-backup",recovery:"little-garden-expenses-recovery",budgets:"little-garden-budgets",recurring:"little-garden-recurring",income:"little-garden-income-v1",lastMethod:"little-garden-last-method",backupSnooze:"little-garden-backup-snooze",payMe:"little-garden-pay-me-v1",methods:"little-garden-methods",trips:"little-garden-trips-v1",subs:"little-garden-subscriptions-v1",subsMigrated:"little-garden-subs-migrated",subsSkipped:"little-garden-subs-skipped",paypalAdded:"little-garden-paypal-added"};
+  const DEFAULT_METHODS = ["Cash","GCash","Card","Bank transfer","PayPal","Other"];
   const NO_METHOD = "Not set";
-  const methodColors = {"Cash":"#80a878","GCash":"#8099c5","Card":"#d98d8b","Bank transfer":"#e7b66c","Other":"#b7a2d3","Not set":"#a9b0a2"};
+  const methodColors = {"Cash":"#80a878","GCash":"#8099c5","Card":"#d98d8b","Bank transfer":"#e7b66c","PayPal":"#5c7fb0","Other":"#b7a2d3","Not set":"#a9b0a2"};
   const METHOD_PALETTE = ["#79b9c0","#c59b75","#df9fc0","#9a8ab8","#b9a04a","#e5a58e","#a6b9a0","#c47fa5"];
   const FREQS = {monthly:"Monthly",weekly:"Weekly",quarterly:"Every 3 months",yearly:"Yearly"};
   const WEEKDAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
@@ -23,6 +23,15 @@
     return out.slice(0,20);
   }
   let METHODS = cleanMethods((()=>{ try { return JSON.parse(lsGet(KEYS.methods)); } catch(e) { return null; } })());
+  // 2.12.0: PayPal joins the list once for anyone who already has a saved list (before "Other"). If she removes it later, it stays removed.
+  if(!lsGet(KEYS.paypalAdded)){
+    if(lsGet(KEYS.methods)!==null&&!METHODS.some(m=>m.toLowerCase()==="paypal")&&METHODS.length<20){
+      const at=METHODS.findIndex(m=>m.toLowerCase()==="other");
+      METHODS.splice(at<0?METHODS.length:at,0,"PayPal");
+      lsSet(KEYS.methods,JSON.stringify(METHODS));
+    }
+    lsSet(KEYS.paypalAdded,"1");
+  }
   const cleanMethod = value => { const name=tidyName(value,30),key=name.toLowerCase(); if(!name||key===NO_METHOD.toLowerCase())return ""; return METHODS.find(m=>m.toLowerCase()===key) || name; };
   // A renamed default keeps its colour: "GCash/Maya" stays GCash blue (2.6.2).
   const methodColor = name => methodColors[name] || methodColors[Object.keys(methodColors).find(k=>k!=="Other"&&String(name).toLowerCase().startsWith(k.toLowerCase()))] || METHOD_PALETTE[Math.abs([...String(name)].reduce((n,c)=>(n*31+c.charCodeAt(0))|0,7))%METHOD_PALETTE.length];

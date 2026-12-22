@@ -5,6 +5,12 @@
    and "Latest version" in the footer of index.html. */
 window.APP_CHANGELOG = [
   {
+    version: '2.12.0', date: '2026-12-21', title: 'PayPal as a payment method',
+    items: [
+      { type: 'feature', text: 'PayPal is now one of the payment methods when you add an expense. It was added to your list once, just before Other; you can rename or remove it in Budget and income.', href: '#/budget' }
+    ]
+  },
+  {
     version: '2.11.0',
     date: '2026-12-17',
     title: 'Save the app for offline use',
