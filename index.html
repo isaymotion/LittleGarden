@@ -124,7 +124,7 @@
 <span class="summary-note">Based on days so far this month</span>
 </article>
 </section><section aria-labelledby="budgetHomeTitle" class="panel budget-panel">
-<div class="section-heading"><div><p class="eyebrow">ROOM TO GROW</p><h2 id="budgetHomeTitle">Budget this month</h2></div><a class="button button-outline" href="#/budget">Budget and income</a></div>
+<div class="section-heading"><div><p class="eyebrow">ROOM TO GROW</p><h2 id="budgetHomeTitle">Budget this month</h2></div><a class="button button-outline" href="#/budget">Budget</a></div>
 <div id="budgetHome"></div>
 </section><section aria-labelledby="dueTitle" class="panel due-panel hidden" id="duePanel">
 <div class="section-heading"><div><p class="eyebrow">REGULAR WATERING</p><h2 id="dueTitle">Recurring, due now</h2><p class="chart-subtitle">Tap Add when you have paid one. It is recorded on its usual day.</p></div></div>
@@ -321,16 +321,6 @@
 <p aria-live="polite" class="form-message mini-wide" id="recurringMessage" role="status"></p>
 </form>
 <div class="recent-transaction-list" id="recurringList"></div>
-</section><section aria-labelledby="incomeTitle" class="panel">
-<div class="section-heading"><div><p class="eyebrow">WHAT COMES IN</p><h2 id="incomeTitle">Income</h2><p class="chart-subtitle">Optional. Record what you receive to see what is left after spending.</p></div><span class="count-pill" id="incomeMonthTotal">₱0.00 this month</span></div>
-<form class="mini-form" id="incomeForm">
-<div class="mini-field"><label for="incomeDate">Date</label><input id="incomeDate" required="" type="date"/></div>
-<div class="mini-field"><label for="incomeAmount">Amount (PHP)</label><div class="price-input"><span>₱</span><input id="incomeAmount" inputmode="decimal" max="999999999" min="0.01" placeholder="0.00" required="" step="0.01" type="number"/></div></div>
-<div class="mini-field mini-wide"><label for="incomeSource">Source</label><input id="incomeSource" maxlength="120" placeholder="e.g. Salary" required="" type="text"/></div>
-<div class="form-actions mini-wide"><button class="button button-primary" type="submit">Add income</button></div>
-<p aria-live="polite" class="form-message mini-wide" id="incomeMessage" role="status"></p>
-</form>
-<div class="recent-transaction-list" id="incomeList"></div>
 </section><section aria-labelledby="methodsTitle" class="panel">
 <div class="section-heading"><div><p class="eyebrow">HOW YOU PAY</p><h2 id="methodsTitle">Payment methods</h2><p class="chart-subtitle">The choices under “Paid with”. Add your own, such as a particular card or bank, so Insights can tell them apart. Tap ✎ to rename one.</p></div></div>
 <div class="method-list" id="methodList"></div>
@@ -341,7 +331,22 @@
 <p aria-live="polite" class="form-message mini-wide" id="methodMessage" role="status"></p>
 </form>
 </section></div>
-<div class="page-view" data-view="trips" hidden="" id="tripsView"><section aria-labelledby="tripsTitle" class="panel">
+<div class="page-view" data-view="income" hidden="" id="incomeView"><section aria-labelledby="incomeTitle" class="panel">
+<div class="section-heading"><div><p class="eyebrow">WHAT COMES IN</p><h2 id="incomeTitle">Income</h2><p class="chart-subtitle">Record what you receive, by category, to see where your money comes from and what is left after spending.</p></div><span class="count-pill" id="incomeMonthTotal">₱0.00 this month</span></div>
+<form class="mini-form" id="incomeForm">
+<div class="mini-field"><label for="incomeDate">Date</label><input id="incomeDate" required="" type="date"/></div>
+<div class="mini-field"><label for="incomeAmount">Amount (PHP)</label><div class="price-input"><span>₱</span><input id="incomeAmount" inputmode="decimal" max="999999999" min="0.01" placeholder="0.00" required="" step="0.01" type="number"/></div></div>
+<div class="mini-field mini-wide"><label for="incomeCategory">Category</label><select id="incomeCategory" required=""></select></div>
+<div class="mini-field mini-wide"><label for="incomeSource">Description <small>(optional)</small></label><input id="incomeSource" maxlength="120" placeholder="e.g. December salary, sold old phone" type="text"/></div>
+<div class="form-actions mini-wide"><button class="button button-primary" type="submit">Add income</button></div>
+<p aria-live="polite" class="form-message mini-wide" id="incomeMessage" role="status"></p>
+</form>
+<div class="recent-transaction-list" id="incomeList"></div>
+</section><section aria-labelledby="incomeChartTitle" class="panel">
+<div class="section-heading"><div><p class="eyebrow">WHERE IT CAME FROM</p><h2 id="incomeChartTitle">Income by category</h2><p class="chart-subtitle" id="incomeChartTotal"></p></div><label class="compact-select-label">Month <input aria-label="Month for income by category" id="incomeChartMonth" type="month"/></label></div>
+<div class="chart-card income-chart-card"><div aria-label="Pie chart of income by category" class="chart-wrap" id="incomeCatChart" role="img"></div>
+<div class="legend" id="incomeCatLegend"></div></div>
+</section></div><div class="page-view" data-view="trips" hidden="" id="tripsView"><section aria-labelledby="tripsTitle" class="panel">
 <div class="section-heading"><div><p class="eyebrow">FARTHER FIELDS</p><h2 id="tripsTitle">Trips</h2><p class="chart-subtitle">Keep the spending of a trip together, and type prices in the local currency. Each one is saved in pesos at the rate you set, so your monthly totals and budget stay right.</p></div><span aria-hidden="true" class="leaf-badge">✈</span></div>
 <form class="mini-form" id="tripForm">
 <input id="tripId" type="hidden"/>

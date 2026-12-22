@@ -783,3 +783,8 @@ html.focus-mode body { padding-top: env(safe-area-inset-top, 0px); }
 :root[data-skin][data-theme="dark"] th{background:var(--tint);color:var(--ink-2)}
 :root[data-skin][data-theme="dark"] .welcome{background:linear-gradient(115deg,var(--hero-a),var(--hero-b) 58%,var(--hero-c))}
 :root[data-skin][data-theme="dark"] .welcome-copy,:root[data-skin][data-theme="dark"] .eyebrow,:root[data-skin][data-theme="dark"] h1 em{color:var(--ink-2)}
+
+/* Version 2.13: Income screen */
+.income-chart-card{box-shadow:none;border:0;padding:0;background:transparent}
+#incomeView .compact-select-label input{min-width:9.5em}
+#incomeView > .panel + .panel{margin-top:18px}
