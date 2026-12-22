@@ -10,7 +10,8 @@
 <meta content="yes" name="apple-mobile-web-app-capable"/>
 <meta content="yes" name="mobile-web-app-capable"/>
 <meta content="Little Garden" name="apple-mobile-web-app-title"/>
-<meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
+<!-- Not black-translucent: iOS 26+ blurs whatever sits under the status bar, including the top bar. -->
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link href="manifest.webmanifest" rel="manifest"/>
 <link href="icons/favicon-32.png" rel="icon" sizes="32x32" type="image/png"/>
 <link href="icons/icon-192.png" rel="icon" sizes="192x192" type="image/png"/>

@@ -5,6 +5,14 @@
    and "Latest version" in the footer of index.html. */
 window.APP_CHANGELOG = [
   {
+    version: '2.13.2',
+    date: '2026-12-23',
+    title: 'Clear top bar on iPhone',
+    items: [
+      { type: 'correction', text: 'On newer iPhones the top bar could look blurred when the app was opened from the Home Screen. It now stays clear of the blurred area.' }
+    ]
+  },
+  {
     version: '2.13.1', date: '2026-12-22', title: 'PDF reports now open the share sheet',
     items: [
       { type: 'correction', text: 'On an iPhone, the PDF report opened a screen with no way out and no share sheet. Share PDF now makes a real PDF file and opens the share sheet, so you can send it or choose Save to Files. On a computer it is saved as a download.', href: '#/tools' },
