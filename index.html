@@ -256,7 +256,7 @@
   <span class="tool-icon">▤</span>
   <div>
     <h3>Export a polished PDF</h3>
-    <p>Create a printable report for a week, month, or year. Includes every transaction, charts, and spending insights. Choose a clean spreadsheet-style report or a more visual garden-themed design.</p>
+    <p>Create a PDF report for a week, month, or year. Includes every transaction, charts, and spending insights. Choose a clean spreadsheet-style report or a more visual garden-themed design.</p>
     <div class="pdf-export-controls">
       <label for="pdfPeriod">Report period
         <select id="pdfPeriod">
@@ -282,8 +282,8 @@
       </label>
       <label class="pdf-check"><input id="pdfIncludeCharts" type="checkbox" checked/> Include charts</label>
       <label class="pdf-check"><input id="pdfIncludeInsights" type="checkbox" checked/> Include spending insights</label>
-      <p class="chart-subtitle pdf-export-note">All transactions in the selected period will be included. In the print dialog, choose “Save as PDF” to save a PDF file.</p>
-      <button class="button button-primary" id="exportPdfBtn" type="button">Prepare PDF report</button>
+      <p class="chart-subtitle pdf-export-note">All transactions in the selected period will be included. Share PDF makes the file on your device, ready to send or save to Files.</p>
+      <div class="pdf-export-buttons"><button class="button button-primary" id="exportPdfBtn" type="button">Share PDF</button><button class="button button-outline" id="previewPdfBtn" type="button">Preview</button></div>
       <p aria-live="polite" class="form-message" id="pdfExportMessage" role="status"></p>
     </div>
   </div>
@@ -425,6 +425,7 @@
 <script src="data/app-meta.js"></script>
 <script src="data/changelog.js"></script>
 <script src="skins.js"></script>
+<script src="js/pdf.js"></script>
 <script src="app.js"></script>
 <script src="js/offline.js" defer></script>
 </body>

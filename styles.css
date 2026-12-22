@@ -235,7 +235,7 @@ button.heat-cell:hover,button.heat-cell:focus-visible{outline:2px solid var(--de
 .pdf-export-controls .pdf-check{display:flex;align-items:center;gap:8px;font-size:.9rem;font-weight:500}
 .pdf-export-controls .pdf-check input{width:auto;min-width:18px;min-height:18px;accent-color:var(--deep)}
 .pdf-export-note{grid-column:1/-1;margin:0}
-.pdf-export-controls #exportPdfBtn{justify-self:start}
+.pdf-export-buttons{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px}
 .pdf-export-controls #pdfExportMessage{grid-column:1/-1;margin:0}
 .pdf-export-controls [hidden]{display:none!important}
 @media(max-width:600px){.pdf-export-controls{grid-template-columns:minmax(0,1fr)}.pdf-export-note,.pdf-export-controls #pdfExportMessage{grid-column:auto}}
@@ -788,3 +788,16 @@ html.focus-mode body { padding-top: env(safe-area-inset-top, 0px); }
 .income-chart-card{box-shadow:none;border:0;padding:0;background:transparent}
 #incomeView .compact-select-label input{min-width:9.5em}
 #incomeView > .panel + .panel{margin-top:18px}
+
+/* Version 2.13.1: report preview inside the app. The page is always white paper, in dark mode too. */
+.pdf-viewer{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#fff;color:#1f2d24;overflow:hidden}
+.pdf-viewer[open]{display:flex;flex-direction:column}
+body.pdf-viewer-open{overflow:hidden}
+.pdf-viewer__bar{flex:none;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));background:var(--night);color:var(--night-ink)}
+.pdf-viewer__bar h2{flex:1;min-width:0;margin:0;font-size:1rem;text-align:center;color:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pdf-viewer__btn{flex:none;min-height:44px;padding:0 14px;border:1px solid rgba(255,255,255,.3);border-radius:12px;background:transparent;color:inherit;font:inherit;font-weight:650}
+.pdf-viewer__btn--go{background:#f4f7ef;border-color:#f4f7ef;color:#284c37}
+.pdf-viewer__btn:focus-visible{outline:3px solid #a9cf9f;outline-offset:2px}
+.pdf-viewer__msg{flex:none;margin:0;padding:8px 14px;background:#e9f0df;color:#284c37;font-size:.88rem;text-align:center}
+.pdf-viewer__msg:empty{display:none}
+.pdf-viewer__page{flex:1;min-height:0;width:100%;border:0;background:#fff}
