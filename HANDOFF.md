@@ -45,7 +45,7 @@ README.md             features, upload list, release steps
 
 Examples:
 - Expense: `{"id":"uuid","date":"2026-11-16","item":"Ramen","price":480,"category":"Restaurants & Dining","method":"GCash","notes":"","createdAt":"ISO","updatedAt":"ISO","trip":"<trip id>","fxAmount":1200,"fxCurrency":"JPY"}`. `trip`, `fxAmount`, `fxCurrency` are present only when used. `method` is any string up to 30 characters or "" (no longer a fixed list).
-- Payment methods: `["Cash","GCash","Card","Bank transfer","BPI credit card"]` (max 20; key absent = the five defaults). An expense keeps a method that was later removed from the list; charts show it as an extra slice.
+- Payment methods: `["Cash","GCash","Card","Bank transfer","PayPal","BPI credit card"]` (max 20; key absent = the six defaults). An expense keeps a method that was later removed from the list; charts show it as an extra slice.
 - Trip: `{"id","name":"Kansai","start":"2026-11-30","end":"2026-12-14","currency":"JPY","rate":0.4}`. `rate` = pesos for 1 unit; `currency:"PHP"` means no conversion (rate 1).
 - Budget: `{"overall":20000,"categories":{"Groceries":5000}}`
 - Recurring: `{"id","item":"Internet","price":1699,"category":"Utilities & Internet","method":"","freq":"monthly","day":31,"done":"2026-11"}`. `freq` = monthly | weekly (`weekday` 0-6, Sunday 0) | quarterly (`day`, `month` = any month it falls in) | yearly (`day`, `month`). `done` = the period already handled: `YYYY-MM`, or for weekly the Monday `YYYY-MM-DD` of that week. Data from before 2.4 has `doneMonth` and no `freq`; `cleanRecurring` reads it as monthly.
@@ -90,39 +90,35 @@ Screenshots go to `/tmp/lg-shots` (phone-*.png, desktop-*.png, phone-dark-*.png)
 | Clothes and Books categories | Done (2.2.0); Clothes moved to Health & care (2.4.0) |
 | Pay me (QR codes, viewer, Home row, backup) | Done (2.3.x); **upload, show and share confirmed on her iPhone** |
 | Automatic updates | Fixed (2.3.0); **confirmed: her iPhone showed 2.3.1** |
-| Trips with foreign-currency entry | Built (2.4.0); not yet tried on her iPhone |
-| Phone + button, tucked-away form, toast with Undo | Built (2.4.0); not yet tried on her iPhone |
+| Trips with foreign-currency entry | Built (2.4.0); **yen entry confirmed on her iPhone 2026-12-22** |
+| Phone + button, tucked-away form, toast with Undo | Built (2.4.0); **+ button and keyboard confirmed on her iPhone 2026-12-22** |
 | Repeat an expense | Built (2.4.0) |
 | Budget "Getting close" + per-day figure | Built (2.4.0). The amber bar at 80% already existed; 2.4.0 added the wording and the per-day figure |
 | Income in PDF and Insights chart with savings rate | Built (2.4.0) |
 | Recurring weekly / every 3 months / yearly | Built (2.4.0) |
 | Editable payment methods | Built (2.4.0) |
-| Save to Files or iCloud button | Built (2.4.0); **tested only with a stubbed share sheet, never on a real iPhone** |
+| Save to Files or iCloud button | Built (2.4.0); **confirmed on her iPhone 2026-12-22 (file arrives in Files)** |
 | Ko-fi support link and card | Done (2.4.1, 2.4.2), by another chat |
-| Seven new categories (Travel, Rent & Housing, Subscriptions, Coffee & Snacks, Beauty & Grooming, Taxes & Government Fees, Professional Fees) | Built and merged (2.5.0, PR #7); not yet seen on her iPhone |
-| Subscriptions screen: auto-debit, Renewed / Let it end, Home card + menu count, Add to Calendar (.ics), migration from Recurring | Built and merged (2.6.0, PR #8). **.ics on iPhone untested** (headless Chromium only checks the file contents) |
-| Subscriptions found in expenses (her bug report 2026-11-23: "HBO Max annual till Nov 12, 2027" typed as a plain expense never appeared in Subscriptions) | Built and merged (2.6.1, PR #9). "Found in your expenses" box + Track button in the add toast |
-| Payment method rename (✎ in Budget and income; renames list, expenses, recurring, subscriptions, last method; GCash/Maya keeps GCash colour via prefix match in `methodColor`) | Built and merged (2.6.2, PR #10). She asked for GCash → "GCash/Maya"; she does the rename herself on her phone (data is on-device) |
+| Seven new categories (Travel, Rent & Housing, Subscriptions, Coffee & Snacks, Beauty & Grooming, Taxes & Government Fees, Professional Fees) | Built and merged (2.5.0, PR #7); **seen on her iPhone 2026-12-22** |
+| Subscriptions screen: auto-debit, Renewed / Let it end, Home card + menu count, Add to Calendar (.ics), migration from Recurring | Built and merged (2.6.0, PR #8). **Add to Calendar (.ics) confirmed on her iPhone 2026-12-22** |
+| Subscriptions found in expenses (her bug report 2026-11-23: "HBO Max annual till Nov 12, 2027" typed as a plain expense never appeared in Subscriptions) | Built and merged (2.6.1, PR #9). "Found in your expenses" box + Track button in the add toast. **Track on HBO Max confirmed 2026-12-22** |
+| Payment method rename (✎ in Budget and income; renames list, expenses, recurring, subscriptions, last method; GCash/Maya keeps GCash colour via prefix match in `methodColor`) | Built and merged (2.6.2, PR #10). She asked for GCash → "GCash/Maya"; she does the rename herself on her phone (data is on-device). **Not confirmed** (not ticked 2026-12-22) |
 | PayPal payment method | Built and merged (2.12.0, PR #12, 2026-12-22); 3 PayPal checks in their own context at the end of the test. Not yet seen on her iPhone |
 | Browser test | 286 checks on 2.12.0, all pass, check_sw PASS (2026-12-22); 283 checks on 2.6.2 (rename checks at the end of the "found" context); 279 checks, all pass on 2.6.1 (2026-11-23; new "found" block in its own context at the very end); 271 on 2.6.0. Update test PASS and check_sw PASS on 2.6.1 |
 
 ## 7. Next steps
 - **Answered 2026-12-22:** on her iPhone, Add to Calendar (.ics), the + button with keyboard, Save to Files or iCloud, yen price on a trip, Track on HBO Max, 📱 Gadgets in the list, About showing December 2026, and the 2.5.0 categories all WORK. She did not tick the GCash → GCash/Maya rename, so it is unconfirmed (she may not have tried it): ask once.
 - Ask whether PayPal shows in the payment method box after she reopens the app (About should say 2.12.0).
-- **2.6.1 (PR #9) is live** (merged 2026-11-23). Ask whether it worked: she should open Subscriptions, tap Track on HBO Max, check the date and the Auto-debit box, and tap Add subscription.
 - 2.6.1 design: an expense counts as tracked when its normalized item contains a subscription's name (or the subscription name contains the cleaned item name); ended subscriptions count too. `subGuessName` strips a date, a trailing "till/until/to/expires…" and words like annual/monthly. `guessSub`: yearly if those words appear or the date in the text is >200 days away; next = date in the text if today or later, else paid date plus cycles until not in the past. Only the last 400 days, one row per name, max 12. Auto-debit stays at its default (on); she checks it.
-- **2.6.2 (PR #10) is live** (merged 2026-11-23). Ask if the rename worked: she taps ✎ beside GCash in Budget and income and types GCash/Maya.
+- 2.6.2 rename how-to, if she asks: she taps ✎ beside GCash in Budget and income and types GCash/Maya.
 - Small 2.6.1 gap seen in her screenshot: `subGuessName` does not strip numeric dates like "till 11/25" (name stayed "Claude max till 11/25"); `SUB_DATE_RE` only knows "Nov 12, 2027" and YYYY-MM-DD. Offer to fix if she wants.
-- *(Answered 2026-12-22, see top of this section.)* Previously unanswered (asked 2026-11-23): the 2.6.0 iPhone checks below (0-4), plus whether Track on HBO Max and the GCash → GCash/Maya rename worked. Ask these first in a new chat.
-- 2.6.0 is live (merged 2026-11-22). Ask, after she has reopened the app: (0) does Add to Calendar on a subscription open the iPhone "Add to Calendar" sheet (or land in Files, where tapping it adds it)? If it does neither, switch `subCalendarFile` to `navigator.share` with a text/calendar File or a data: URL. (1) does About show 2.6.0, and are the new categories in the form? (2) does the + button open the form and does the keyboard come up? (3) does "Save to Files or iCloud" appear in Tools and backup, and does the file arrive in Files? (4) does typing a price in yen on a trip work?
-- Her Japan trip runs Nov 30 to Dec 14, 2026. She has to add the trip herself in Trips, with her own exchange rate. The app has no live rates (it makes no outside requests) and Claude must not suggest a rate from memory.
+- Her Japan trip ran Nov 30 to Dec 14, 2026 (yen entry worked). For any trip she adds it herself in Trips, with her own exchange rate. The app has no live rates (it makes no outside requests) and Claude must not suggest a rate from memory.
 - Trip ideas not built (offer only if she asks): a budget per trip, a trip section in the PDF report, more than one currency per trip, splitting a shared cost.
 - Recurring limit: an item not added before its period ends is not carried over (same as before 2.4).
 - Known limits she was told about, if she asks: income is not in the category trend chart (it has its own chart); custom payment methods get an automatic colour.
 - Pay me ideas not built (offer only if she asks): more accounts, reordering, auto-cropping the QR from a full screenshot.
 - Other apps menu group: `SHOW_OTHER_APPS` is false in `data/app-meta.js`, as in her other apps. Turn it on only when she interlinks them all.
-- **2.9.0 (PR #11) is live** (merged 2026-12-12). Ask whether 📱 Gadgets shows in the category list and About says 2.9.0 / December 2026.
-- The next version is 2.9.1 for a fix or 2.10.0 for a feature (check `data/app-meta.js` on `main` first, in case another chat released since).
+- The next version is 2.12.1 for a fix or 2.13.0 for a feature (check `data/app-meta.js` on `main` first, in case another chat released since).
 - Ko-fi checks were added to the browser test in 2.5.0.
 - Subscriptions design (her choices, 2026-11-22): own screen; auto-debit adds the payment by itself with Undo; Add to Calendar for real phone notifications (the app has no server, so no push); monthly/yearly recurring items in Subscriptions moved over once as paid by hand (weekly/quarterly ones stay in Recurring). New and edited dates must be today or later (the input has `min`), so nothing is back-filled by surprise. Undo of an auto-debit removes the payment but keeps the date moved on (otherwise it would be re-added); Undo of Renewed also restores the date.
 - Subscription ideas not built (offer only if she asks): quarterly cycle, free-trial end dates, price-change history, a subscriptions section in the PDF report.
