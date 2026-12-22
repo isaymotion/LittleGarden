@@ -105,7 +105,7 @@ Screenshots go to `/tmp/lg-shots` (phone-*.png, desktop-*.png, phone-dark-*.png)
 | Subscriptions found in expenses (her bug report 2026-11-23: "HBO Max annual till Nov 12, 2027" typed as a plain expense never appeared in Subscriptions) | Built and merged (2.6.1, PR #9). "Found in your expenses" box + Track button in the add toast. **Track on HBO Max confirmed 2026-12-22** |
 | Payment method rename (✎ in Budget and income; renames list, expenses, recurring, subscriptions, last method; GCash/Maya keeps GCash colour via prefix match in `methodColor`) | Built and merged (2.6.2, PR #10). She asked for GCash → "GCash/Maya"; she does the rename herself on her phone (data is on-device). **Not confirmed** (not ticked 2026-12-22) |
 | PayPal payment method | Built and merged (2.12.0, PR #12, 2026-12-22); 3 PayPal checks in their own context at the end of the test. Not yet seen on her iPhone |
-| Income screen + 11 income categories + income pie + category in PDF | Built and merged (2.13.0, PR #13, 2026-12-22); 16 categories; 7 new checks (income steps now on `#/income`; own context at the very end). Not yet seen on her iPhone |
+| Income screen + 16 income categories + income pie + category in PDF | Built and merged (2.13.0, PR #13, 2026-12-22); 16 categories; 7 new checks (income steps now on `#/income`; own context at the very end). Not yet seen on her iPhone |
 | Browser test | 293 checks on 2.13.0, all pass, check_sw PASS (2026-12-22); 286 checks on 2.12.0, all pass, check_sw PASS (2026-12-22); 283 checks on 2.6.2 (rename checks at the end of the "found" context); 279 checks, all pass on 2.6.1 (2026-11-23; new "found" block in its own context at the very end); 271 on 2.6.0. Update test PASS and check_sw PASS on 2.6.1 |
 
 ## 7. Next steps
