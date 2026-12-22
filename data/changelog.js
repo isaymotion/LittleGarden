@@ -5,6 +5,14 @@
    and "Latest version" in the footer of index.html. */
 window.APP_CHANGELOG = [
   {
+    version: '2.13.0', date: '2026-12-22', title: 'Income gets its own screen and categories',
+    items: [
+      { type: 'feature', text: 'Income now has its own screen in the menu. Pick a category for each amount you receive: Salary, Payment for goods, Payment for services, Remittance, Bonus & 13th month, Allowance & honorarium, Refunds & reimbursements, Interest & investments, Rental income, Gifts or Other income. The description is now optional.', href: '#/income' },
+      { type: 'feature', text: 'Income by category: a pie chart on the Income screen shows where your money came from in any month.', href: '#/income' },
+      { type: 'update', text: 'Income you added before this version was given a category from its description (for example “Salary” goes under Salary). The PDF report now lists each income’s category. Budget and income is now simply called Budget.' }
+    ]
+  },
+  {
     version: '2.12.0', date: '2026-12-21', title: 'PayPal as a payment method',
     items: [
       { type: 'feature', text: 'PayPal is now one of the payment methods when you add an expense. It was added to your list once, just before Other; you can rename or remove it in Budget and income.', href: '#/budget' }

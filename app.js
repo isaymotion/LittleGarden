@@ -4,6 +4,22 @@
   const KEYS = {views:"little-garden-saved-views",lastCategory:"little-garden-last-category",theme:"little-garden-theme",skin:"little-garden-skin",textSize:"little-garden-text-size",navCollapsed:"little-garden-nav-collapsed",seenNews:"little-garden-seen-news",importUndo:"little-garden-import-undo",lastBackup:"little-garden-last-backup",recovery:"little-garden-expenses-recovery",budgets:"little-garden-budgets",recurring:"little-garden-recurring",income:"little-garden-income-v1",lastMethod:"little-garden-last-method",backupSnooze:"little-garden-backup-snooze",payMe:"little-garden-pay-me-v1",methods:"little-garden-methods",trips:"little-garden-trips-v1",subs:"little-garden-subscriptions-v1",subsMigrated:"little-garden-subs-migrated",subsSkipped:"little-garden-subs-skipped",paypalAdded:"little-garden-paypal-added"};
   const DEFAULT_METHODS = ["Cash","GCash","Card","Bank transfer","PayPal","Other"];
   const NO_METHOD = "Not set";
+  /* Income categories (2.13.0). "Other income" must stay last: anything unknown falls back to it. Old records get one guessed from their source. */
+  const INCOME_CATEGORIES = [
+    {name:"Salary",icon:"💼",color:"#5f9e6e",words:/salary|sweldo|payroll|wage|pay ?slip|kinsenas|katapusan/},
+    {name:"Payment for goods",icon:"📦",color:"#c59b75",words:/sold|sale|selling|order|goods|product|benta/},
+    {name:"Payment for services",icon:"🛠️",color:"#7a9cc6",words:/service|consult|fee|freelance|commission|\bpf\b|tutor|reading/},
+    {name:"Remittance",icon:"💸",color:"#d98d8b",words:/remit|padala|western union|palawan|cebuana/},
+    {name:"Bonus & 13th month",icon:"🎉",color:"#e7b66c",words:/bonus|13th|14th|incentive/},
+    {name:"Allowance & honorarium",icon:"🎓",color:"#9a8ab8",words:/allowance|honorari|stipend|per diem|hazard/},
+    {name:"Refunds & reimbursements",icon:"↩️",color:"#79b9c0",words:/refund|reimburs|cashback|cash back|rebate|return/},
+    {name:"Interest & investments",icon:"📈",color:"#6f9a8d",words:/interest|dividend|invest|stock|fund|mp2|time deposit|crypto/},
+    {name:"Rental income",icon:"🏠",color:"#b9a04a",words:/rent|lease|tenant|airbnb/},
+    {name:"Gifts",icon:"🎁",color:"#df9fc0",words:/gift|regalo|aguinaldo|ampao|angpao|birthday|christmas money/},
+    {name:"Other income",icon:"🌱",color:"#a9b0a2",words:null}
+  ];
+  const incomeCat = name => INCOME_CATEGORIES.find(c=>c.name===name) || INCOME_CATEGORIES[INCOME_CATEGORIES.length-1];
+  const guessIncomeCat = text => { const t=String(text||"").toLowerCase(); return (INCOME_CATEGORIES.find(c=>c.words&&c.words.test(t))||INCOME_CATEGORIES[INCOME_CATEGORIES.length-1]).name; };
   const methodColors = {"Cash":"#80a878","GCash":"#8099c5","Card":"#d98d8b","Bank transfer":"#e7b66c","PayPal":"#5c7fb0","Other":"#b7a2d3","Not set":"#a9b0a2"};
   const METHOD_PALETTE = ["#79b9c0","#c59b75","#df9fc0","#9a8ab8","#b9a04a","#e5a58e","#a6b9a0","#c47fa5"];
   const FREQS = {monthly:"Monthly",weekly:"Weekly",quarterly:"Every 3 months",yearly:"Yearly"};
@@ -242,6 +258,7 @@
     $("clearBudgetBtn").addEventListener("click",()=>{budgets=cleanBudgets(null);lsSet(KEYS.budgets,JSON.stringify(budgets));fillBudgetForm(true);renderBudgetHome();$("budgetMessage").textContent="All limits cleared.";});
     $("recurringForm").addEventListener("submit",addRecurring);
     $("incomeForm").addEventListener("submit",addIncome);
+    fillIncomeCategories();$("incomeChartMonth").addEventListener("change",renderIncomeChart);
     $("deleteViewBtn").addEventListener("click",deleteSavedView);
     $("undoImportBtn").addEventListener("click",undoImport);
     $("saveViewBtn").addEventListener("click",saveCurrentView);
@@ -386,7 +403,7 @@
     $("monthLabel").textContent=new Date(y,m-1,1).toLocaleDateString("en-PH",{month:"long",year:"numeric"});
   }
   function renderReports(){renderSummary();const rows=expenses.filter(e=>e.date.startsWith(selectedMonth()));renderPie("categoryChart","categoryLegend",categories.map(c=>({name:c.name,color:c.color,value:sum(rows.filter(e=>e.category===c.name)),icon:c.icon})),sum(rows));renderPie("areaChart","areaLegend",areas.map(a=>({name:a.name,color:a.color,value:sum(rows.filter(e=>getCategory(e.category).area===a.name))})),sum(rows));renderPie("methodChart","methodLegend",[...new Set([...METHODS,...rows.map(e=>e.method).filter(Boolean),NO_METHOD])].map(m=>({name:m,color:methodColor(m),value:sum(rows.filter(e=>(e.method||NO_METHOD)===m))})),sum(rows));renderDailyChart(rows);}
-  function renderPie(chartId,legendId,items,total){
+  function renderPie(chartId,legendId,items,total,centre="TOTAL SPENT"){
     const chart=$(chartId),legend=$(legendId);chart.innerHTML="";legend.innerHTML="";
     if(total<=0){chart.innerHTML='<div class="no-chart">Your chart will bloom after your first entry.</div>';return;}
     const ns="http://www.w3.org/2000/svg";const svg=document.createElementNS(ns,"svg");svg.setAttribute("viewBox","0 0 220 220");svg.setAttribute("aria-hidden","true");
@@ -404,7 +421,7 @@
     });
     const hole=document.createElementNS(ns,"circle");hole.setAttribute("cx",cx);hole.setAttribute("cy",cy);hole.setAttribute("r","52");hole.setAttribute("fill","#fffdf7");svg.appendChild(hole);
     const label=document.createElementNS(ns,"text");label.setAttribute("x",cx);label.setAttribute("y",cy-2);label.setAttribute("text-anchor","middle");label.setAttribute("class","pie-center");label.textContent=money(total);svg.appendChild(label);
-    const sub=document.createElementNS(ns,"text");sub.setAttribute("x",cx);sub.setAttribute("y",cy+15);sub.setAttribute("text-anchor","middle");sub.setAttribute("font-size","9");sub.setAttribute("fill","#819080");sub.textContent="TOTAL SPENT";svg.appendChild(sub);
+    const sub=document.createElementNS(ns,"text");sub.setAttribute("x",cx);sub.setAttribute("y",cy+15);sub.setAttribute("text-anchor","middle");sub.setAttribute("font-size","9");sub.setAttribute("fill","#819080");sub.textContent=centre;svg.appendChild(sub);
     chart.appendChild(svg);
     items.filter(i=>i.value>0).sort((a,b)=>b.value-a.value).forEach(item=>{
       const row=document.createElement("div");row.className="legend-item";
@@ -490,7 +507,7 @@
     const key=m=>`${year}-${String(m+1).padStart(2,"0")}`;
     const got=Array.from({length:12},(_,m)=>incomeSum(r=>r.date.startsWith(key(m)))),spent=Array.from({length:12},(_,m)=>sum(expenses.filter(e=>e.date.startsWith(key(m)))));
     const totalGot=Math.round(got.reduce((a,b)=>a+b*100,0))/100,totalSpent=Math.round(spent.reduce((a,b)=>a+b*100,0))/100;
-    if(!totalGot){holder.innerHTML=`<div class="no-chart">No income recorded for ${escapeHTML(year)}. Add it in Budget and income to see what you keep each month.</div>`;return;}
+    if(!totalGot){holder.innerHTML=`<div class="no-chart">No income recorded for ${escapeHTML(year)}. Add it in Income to see what you keep each month.</div>`;return;}
     const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");svg.setAttribute("viewBox","0 0 720 250");svg.setAttribute("role","img");svg.setAttribute("aria-label",`Income, spending and savings rate by month in ${year}`);
     const el=(tag,attrs,text)=>{const n=document.createElementNS(ns,tag);Object.keys(attrs).forEach(k=>n.setAttribute(k,attrs[k]));if(text!==undefined)n.textContent=text;svg.appendChild(n);return n;};
     const max=Math.max(1,...got,...spent),left=48,right=672,top=15,bottom=205,band=(right-left)/12,h=v=>(bottom-top)*v/max;
@@ -825,7 +842,7 @@
       const incomeSection=incomeRows.length?`
         <section class="report-section"><h2>Income and savings</h2>
           <div class="metrics"><div class="metric"><span>Income received</span><strong>${money(received)}</strong></div><div class="metric"><span>Spent</span><strong>${money(total)}</strong></div><div class="metric"><span>${kept>=0?"Left after spending":"Spent beyond income"}</span><strong>${money(Math.abs(kept))}</strong></div><div class="metric"><span>Savings rate</span><strong>${kept>=0?(kept/received*100).toFixed(1)+"%":"—"}</strong></div></div>
-          <table><thead><tr><th>Date</th><th>Source</th><th class="amount">Amount (PHP)</th></tr></thead><tbody>${incomeRows.map(r=>`<tr><td>${pdfEscape(pdfDateLabel(r.date))}</td><td>${pdfEscape(r.source)}</td><td class="amount">${money(r.amount)}</td></tr>`).join("")}</tbody><tfoot><tr class="total-row"><td colspan="2">Total income</td><td class="amount">${money(received)}</td></tr></tfoot></table>
+          <table><thead><tr><th>Date</th><th>Source</th><th>Category</th><th class="amount">Amount (PHP)</th></tr></thead><tbody>${incomeRows.map(r=>`<tr><td>${pdfEscape(pdfDateLabel(r.date))}</td><td>${pdfEscape(r.source)}</td><td>${pdfEscape(incomeCat(r.category).name)}</td><td class="amount">${money(r.amount)}</td></tr>`).join("")}</tbody><tfoot><tr class="total-row"><td colspan="3">Total income</td><td class="amount">${money(received)}</td></tr></tfoot></table>
         </section>`:"";
       const htmlDoc=`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Little Garden — ${pdfEscape(range.label)} report</title><style>
         :root{--ink:#263e31;--muted:#718274;--deep:#315b43;--leaf:#80a878;--line:#dfe5d8;--sage:#e9f0df}
@@ -973,10 +990,12 @@
     const seen=new Set();
     return v.map(r=>{
       if(!r||typeof r!=="object")return null;
-      const source=String(r.source||"").trim().slice(0,120),amount=cleanAmount(r.amount);
+      const typed=String(r.source||"").trim().slice(0,120),amount=cleanAmount(r.amount);
+      const category=INCOME_CATEGORIES.some(c=>c.name===r.category)?r.category:(typed?guessIncomeCat(typed):"");
+      const source=typed||category;
       if(!source||!amount||!validDate(r.date))return null;
       let id=String(r.id||makeId()).slice(0,80);if(seen.has(id))id=makeId();seen.add(id);
-      return {id,date:r.date,source,amount};
+      return {id,date:r.date,source,category,amount};
     }).filter(Boolean).slice(0,20000);
   }
   const snapshotExtras = () => ({savedViews:customViews,budgets,recurring,income,methods:METHODS,trips,subscriptions:subs});
@@ -1125,20 +1144,35 @@
   /* ----- Income ----- */
   function addIncome(event){
     event.preventDefault();
-    const list=cleanIncome([{date:$("incomeDate").value,source:$("incomeSource").value,amount:$("incomeAmount").value}]);
-    if(!list.length){$("incomeMessage").textContent="Check the date, the source and the amount.";return;}
+    const list=cleanIncome([{date:$("incomeDate").value,source:$("incomeSource").value,category:$("incomeCategory").value,amount:$("incomeAmount").value}]);
+    if(!list.length){$("incomeMessage").textContent="Check the date, the category and the amount.";return;}
     const previous=income;income=[...income,list[0]];
     if(!lsSet(KEYS.income,JSON.stringify(income))){income=previous;$("incomeMessage").textContent="Could not save in browser storage.";return;}
-    $("incomeForm").reset();$("incomeDate").value=localDate();
+    const keepCat=list[0].category;
+    $("incomeForm").reset();$("incomeDate").value=localDate();$("incomeCategory").value=keepCat;
     renderIncomeList();renderBudgetHome();$("incomeMessage").textContent="Income added.";
+  }
+  function fillIncomeCategories(){
+    const sel=$("incomeCategory");if(!sel||sel.options.length)return;
+    INCOME_CATEGORIES.forEach(c=>sel.add(new Option(`${c.icon} ${c.name}`,c.name)));
+  }
+  function renderIncomeChart(){
+    const box=$("incomeChartMonth");if(!box)return;
+    if(!box.value)box.value=currentMonth();
+    const month=box.value,rows=income.filter(r=>r.date.startsWith(month)),total=incomeSum(r=>r.date.startsWith(month));
+    renderPie("incomeCatChart","incomeCatLegend",INCOME_CATEGORIES.map(c=>({name:c.name,icon:c.icon,color:c.color,value:Math.round(rows.filter(r=>incomeCat(r.category).name===c.name).reduce((n,r)=>n+Math.round(r.amount*100),0))/100})),total,"RECEIVED");
+    if(total<=0)$("incomeCatChart").innerHTML='<div class="no-chart">No income recorded for this month yet.</div>';
+    $("incomeChartTotal").textContent=`${money(total)} received`;
   }
   function renderIncomeList(){
     const list=$("incomeList"),month=currentMonth();list.innerHTML="";
     const total=Math.round(income.filter(r=>r.date.startsWith(month)).reduce((n,r)=>n+Math.round(r.amount*100),0))/100;
     $("incomeMonthTotal").textContent=`${money(total)} this month`;
+    renderIncomeChart();
     [...income].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,60).forEach(r=>{
       const row=document.createElement("div");row.className="recent-transaction due-row";
-      row.innerHTML=`<span class="recent-category-icon" aria-hidden="true">🌻</span><span class="recent-main"><strong>${escapeHTML(r.source)}</strong><small>${escapeHTML(longDate(r.date))}</small></span><strong class="recent-amount">${money(r.amount)}</strong><span class="due-actions"><button class="icon-button" type="button" aria-label="Remove the income ${escapeHTML(r.source)}">×</button></span>`;
+      const cat=incomeCat(r.category);
+      row.innerHTML=`<span class="recent-category-icon" aria-hidden="true" style="background:${cat.color}26">${cat.icon}</span><span class="recent-main"><strong>${escapeHTML(r.source)}</strong><small>${escapeHTML(longDate(r.date))}${r.source!==cat.name?` · ${escapeHTML(cat.name)}`:""}</small></span><strong class="recent-amount">${money(r.amount)}</strong><span class="due-actions"><button class="icon-button" type="button" aria-label="Remove the income ${escapeHTML(r.source)}">×</button></span>`;
       row.querySelector("button").addEventListener("click",()=>{
         if(!confirm(`Remove “${r.source}”, ${money(r.amount)}?`))return;
         income=income.filter(x=>x.id!==r.id);lsSet(KEYS.income,JSON.stringify(income));renderIncomeList();renderBudgetHome();
@@ -1958,7 +1992,8 @@
     transactions:{title:"Transactions",label:"Transactions",icon:"list",group:"Your spending"},
     insights:{title:"Insights",label:"Insights",icon:"pie",group:"Your spending"},
     calendar:{title:"Calendar",label:"Calendar",icon:"calendar",group:"Your spending"},
-    budget:{title:"Budget and income",label:"Budget and income",icon:"wallet",group:"Your spending"},
+    budget:{title:"Budget",label:"Budget",icon:"wallet",group:"Your spending"},
+    income:{title:"Income",label:"Income",icon:"income",group:"Your spending"},
     trips:{title:"Trips",label:"Trips",icon:"plane",group:"Your spending"},
     subscriptions:{title:"Subscriptions",label:"Subscriptions",icon:"repeat",group:"Your spending",badge:"subs"},
     tools:{title:"Tools and backup",label:"Tools and backup",icon:"tools",group:"Your data"},
@@ -1977,6 +2012,7 @@
     qr:'<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 20h.01M20 14v.01"/>',
     info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
     repeat:'<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
+    income:'<path d="M12 3v10m0 0l-4-4m4 4l4-4"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/><path d="M8 17h8"/>',
     plane:'<path d="M21 3L3 10.5l7 2.5 2.5 7z"/><path d="M10 13l11-10"/>',
     external:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'
   };
@@ -2302,7 +2338,7 @@
         <li>On Insights, tap a chart slice, a top expense or a heatmap square to open the matching entries.</li>
         <li>On Calendar, tap a day to see it, then add an expense for that day.</li>
         <li>On a phone, tap the round + button to add an expense. Tap ↻ beside any entry to add it again for today.</li>
-        <li>Set a monthly budget, recurring expenses (weekly, monthly, every 3 months or yearly), income and your own payment methods in <a href="#/budget">Budget and income</a>. Home then shows how the month is going.</li>
+        <li>Set a monthly budget, recurring expenses (weekly, monthly, every 3 months or yearly), and your own payment methods in <a href="#/budget">Budget</a>, and what you receive, by category, in <a href="#/income">Income</a>. Home then shows how the month is going.</li>
         <li>Going away? Add the trip in <a href="#/trips">Trips</a> with its currency and your exchange rate. While you are there you can type prices in that currency, and they are saved in pesos.</li>
         <li>In <a href="#/tools">Tools and backup</a>, “Save to Files or iCloud” sends your backup to the iPhone share sheet.</li>
         <li>Keep your GCash, Maya and bank QR codes in <a href="#/pay-me">Pay me</a>. Tap Show to put one full screen for scanning, or Share to send it in a chat.</li>
