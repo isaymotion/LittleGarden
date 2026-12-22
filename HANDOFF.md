@@ -4,7 +4,7 @@
 - **What:** Little Garden, Dr. Isabella Navarro's personal monthly expense tracker in Philippine pesos (PHP). Private, offline, data only in the browser (localStorage + IndexedDB). Originally built by ChatGPT; rebuilt and extended by Claude from 2026-11-16.
 - **Repo:** `isaymotion/LittleGarden` (GitHub; the clone URL is lowercase `littlegarden`). Live from `main` on GitHub Pages: https://isaymotion.github.io/LittleGarden/
 - **Branches:** `main` = the site. `dev-tools` = this doc plus `tools/` (browser_test.py, update_test.py, README; never merged into main).
-- **Current version:** 2.9.0 (2026-12-12, 📱 Gadgets category) = PR #11, merged 2026-12-12. Open PRs: none. Live: 2.8.0 (2026-12-06) and 2.7.0 = full-screen view / sidebar from 1000px / shortcuts / Recently opened, committed straight to `main` by another chat (not recorded here in detail; read `data/changelog.js`). 2.6.2 = PR #10, merged 2026-11-23. 2.6.1 = PR #9, merged 2026-11-23. 2.6.0 = PR #8, merged 2026-11-22. 2.5.0 = PR #7 (seven new categories), merged 2026-11-21. 2.4.0 = PR #6 (trips and more), merged 2026-11-17. 2.4.1 and 2.4.2 = Ko-fi support link and card, committed straight to `main` by another chat on 2026-11-21.
+- **Current version:** 2.12.0 (2026-12-22, PayPal payment method) = PR #12, merged 2026-12-22. Open PRs: none. 2.11.0 (2026-12-17, Offline copy panel: `js/offline.js` + `offline-files.json`) and 2.10.0 (2026-12-15, 12 colour themes under Aa, key `little-garden-skin`) were committed straight to `main` by other chats; read `data/changelog.js` for details. 2.9.0 (2026-12-12, 📱 Gadgets category) = PR #11, merged 2026-12-12. Live: 2.8.0 (2026-12-06) and 2.7.0 = full-screen view / sidebar from 1000px / shortcuts / Recently opened, committed straight to `main` by another chat (not recorded here in detail; read `data/changelog.js`). 2.6.2 = PR #10, merged 2026-11-23. 2.6.1 = PR #9, merged 2026-11-23. 2.6.0 = PR #8, merged 2026-11-22. 2.5.0 = PR #7 (seven new categories), merged 2026-11-21. 2.4.0 = PR #6 (trips and more), merged 2026-11-17. 2.4.1 and 2.4.2 = Ko-fi support link and card, committed straight to `main` by another chat on 2026-11-21.
 
 ## 2. Fixed rules
 - Footer and About attribution, exact: `App created by Isabella Navarro, MD. Latest version December 2026. isaymotion@gmail.com` (email is a mailto link). Only the month ever changes. It lives in three places that must agree: footer in index.html, `attribution` in data/app-meta.js, and `renderAbout` in app.js (2.8.0 missed the last one; fixed in 2.9.0).
@@ -13,6 +13,7 @@
 - **Storage keys never change** (`little-garden-expenses-v1` etc.). Changing them loses her data. New keys are fine.
 - `sw.js` deletes only caches starting with `little-garden-` (all her apps share the isaymotion.github.io origin).
 - Every release bumps three things that must agree: newest entry in `data/changelog.js`, `version` in `data/app-meta.js`, `VERSION` in `sw.js`. The footer month is "December 2026" since 2.8.0; change it (all three places) at the first release in a later month.
+- Default payment methods (`DEFAULT_METHODS`): Cash, GCash, Card, Bank transfer, PayPal, Other. PayPal (2.12.0, colour #5c7fb0) was slipped once into lists already saved on a device, before Other; flag `little-garden-paypal-added` stops it coming back if she removes it. To add another default the same way: add it to `DEFAULT_METHODS` and `methodColors`, copy the one-time block under `let METHODS`, with its own flag key, and update the method-chip counts in the test (now 7 after adding one, 6 after removing Other).
 - Pay me account list (`PAY_ACCOUNTS` in app.js) is fixed: e-wallets GCash, Maya (PayMaya); banks in alphabetical order BDO, BPI, GoTyme, MariBank, Maya Bank, Metrobank, Security Bank, UnionBank. Ids are storage keys, never rename them. Badges are coloured letters from each entry's `short` field (no bank logos); 3-letter badges get `.pay-badge--3`. To add a bank: one line in `PAY_ACCOUNTS` with a unique id and `short`, then update the test's account counts (10 add rows, 9 after one save).
 - Category list: 22 fixed (2.9.0 added 📱 Gadgets, Lifestyle & other, right after Hobbies & Entertainment, colour #c46b5a); **Miscellaneous must stay last** (`getCategory` falls back to the last entry). Clothes is in the "Health & care" area since 2.4.0 (her choice). Pets (🐾, Health & care) has existed since 1.x. 2.5.0 added, each placed next to its closest relative: ☕ Coffee & Snacks and 📺 Subscriptions (Daily living), 🏠 Rent & Housing and ✈️ Travel (Property & transport), 💇 Beauty & Grooming (Health & care), 🩺 Professional Fees and 🏛️ Taxes & Government Fees (Lifestyle & other). Budget inputs are `budgetCat{index}`, so indexes shift when a category is inserted; the test finds budget boxes by label text, not index. Budgets are keyed by category name, so inserting mid-list is safe; to add one: a line in `categories` in app.js, then "N categories" in index.html (Insights subtitle) and README (list and area table), and the count in the browser test.
 - `price` on an expense is **always pesos**. A foreign amount is extra (`fxAmount`, `fxCurrency`), never a replacement.
@@ -37,7 +38,7 @@ README.md             features, upload list, release steps
 **Routes** (hash): `#/` home, `#/pay-me` (menu group Start), `#/transactions`, `#/insights`, `#/calendar`, `#/budget`, `#/trips`, `#/subscriptions` (2.6, badge "subs"), `#/tools`, `#/whats-new`, `#/about`. Old `#journal` and `#reports` redirect. Adding a screen means a `page-view` in index.html plus an entry in `ROUTES` in app.js (label, icon, group); the menu builds itself. `route()` also sets `body[data-route]`.
 
 **localStorage keys** (`KEYS` in app.js):
-- Data: `little-garden-expenses-v1`, `-saved-views`, `-budgets`, `-recurring`, `-income-v1`, `-methods` (2.4), `-trips-v1` (2.4), `-subscriptions-v1` (2.6). Flag `-subs-migrated` (2.6) marks the one-time move from Recurring. `-subs-skipped` (2.6.1) = array of normalized names she marked "Not a subscription".
+- Data: `little-garden-expenses-v1`, `-saved-views`, `-budgets`, `-recurring`, `-income-v1`, `-methods` (2.4), `-trips-v1` (2.4), `-subscriptions-v1` (2.6). Flag `-subs-migrated` (2.6) marks the one-time move from Recurring. `-subs-skipped` (2.6.1) = array of normalized names she marked "Not a subscription". `-paypal-added` (2.12.0) = PayPal one-time add done.
 - Settings: `-theme`, `-text-size`, `-nav-collapsed`, `-seen-news`, `-last-category`, `-last-method`.
 - Pay me details: `little-garden-pay-me-v1` = `{gcash:{name,number,note,updatedAt}}`. **Pictures are NOT in localStorage**: IndexedDB database `little-garden-pay-me`, store `qr`, key = account id, value = JPEG data URL (scaled to 1400 px). Reason: every isaymotion app shares one origin and its ~5 MB localStorage.
 - Housekeeping: `-last-backup`, `-backup-snooze`, `-import-undo`, `-expenses-recovery`.
@@ -57,7 +58,7 @@ Examples:
 ## 4. Per-release recipe
 1. `git fetch --depth=5 origin main && git checkout -B claude/<topic> origin/main`. Always start from the latest `main`: other chats (cross-app rollouts such as Ko-fi) commit to it directly, and the version may have moved on.
 2. Make the change. Reuse existing classes (`.panel`, `.section-heading`, `.button-primary/-outline/-quiet`, `.recent-transaction`, `.chart-card`, `.mini-form`, `.seg`).
-3. Bump version in 3 places (section 2) and add a plain-language changelog entry at the top.
+3. Bump version in 3 places (section 2) and add a plain-language changelog entry at the top. Since 2.11.0, also run `make_offline_list.py .` from the `isaymotion-app-design` skill so `offline-files.json` names the new cache, or check_sw FAILs.
 4. Update README.md if features changed; update any "N categories" text.
 5. `node --check app.js`, then run the browser test (section 5) and add checks for the new feature.
 6. Run `check_sw.py` from the `isaymotion-app-design` skill on the repo. Must PASS.
@@ -72,7 +73,7 @@ git -C /home/claude/littlegarden fetch --depth=1 origin dev-tools:refs/remotes/o
 git -C /home/claude/littlegarden show origin/dev-tools:tools/browser_test.py > /home/claude/browser_test.py
 git -C /home/claude/littlegarden show origin/dev-tools:tools/update_test.py > /home/claude/update_test.py
 cd /home/claude/littlegarden && (python3 -m http.server 8765 >/dev/null 2>&1 &) && sleep 1
-python3 /home/claude/browser_test.py | grep -v '^PASS'    # passing = only "ERRORS []" (283 PASS lines on 2.6.2 through 2.9.0; needs Pillow)
+python3 /home/claude/browser_test.py | grep -v '^PASS'    # passing = only "ERRORS []" (286 PASS lines on 2.12.0, 283 on 2.6.2 through 2.11.0; needs Pillow)
 pkill -f "http.server 8765"
 python3 /home/claude/update_test.py /home/claude/littlegarden   # only if sw.js or initUpdates changed: 4 PASS, "ERRORS []"
 ```
@@ -102,14 +103,17 @@ Screenshots go to `/tmp/lg-shots` (phone-*.png, desktop-*.png, phone-dark-*.png)
 | Subscriptions screen: auto-debit, Renewed / Let it end, Home card + menu count, Add to Calendar (.ics), migration from Recurring | Built and merged (2.6.0, PR #8). **.ics on iPhone untested** (headless Chromium only checks the file contents) |
 | Subscriptions found in expenses (her bug report 2026-11-23: "HBO Max annual till Nov 12, 2027" typed as a plain expense never appeared in Subscriptions) | Built and merged (2.6.1, PR #9). "Found in your expenses" box + Track button in the add toast |
 | Payment method rename (✎ in Budget and income; renames list, expenses, recurring, subscriptions, last method; GCash/Maya keeps GCash colour via prefix match in `methodColor`) | Built and merged (2.6.2, PR #10). She asked for GCash → "GCash/Maya"; she does the rename herself on her phone (data is on-device) |
-| Browser test | 283 checks on 2.6.2 (rename checks at the end of the "found" context); 279 checks, all pass on 2.6.1 (2026-11-23; new "found" block in its own context at the very end); 271 on 2.6.0. Update test PASS and check_sw PASS on 2.6.1 |
+| PayPal payment method | Built and merged (2.12.0, PR #12, 2026-12-22); 3 PayPal checks in their own context at the end of the test. Not yet seen on her iPhone |
+| Browser test | 286 checks on 2.12.0, all pass, check_sw PASS (2026-12-22); 283 checks on 2.6.2 (rename checks at the end of the "found" context); 279 checks, all pass on 2.6.1 (2026-11-23; new "found" block in its own context at the very end); 271 on 2.6.0. Update test PASS and check_sw PASS on 2.6.1 |
 
 ## 7. Next steps
+- **Answered 2026-12-22:** on her iPhone, Add to Calendar (.ics), the + button with keyboard, Save to Files or iCloud, yen price on a trip, Track on HBO Max, 📱 Gadgets in the list, About showing December 2026, and the 2.5.0 categories all WORK. She did not tick the GCash → GCash/Maya rename, so it is unconfirmed (she may not have tried it): ask once.
+- Ask whether PayPal shows in the payment method box after she reopens the app (About should say 2.12.0).
 - **2.6.1 (PR #9) is live** (merged 2026-11-23). Ask whether it worked: she should open Subscriptions, tap Track on HBO Max, check the date and the Auto-debit box, and tap Add subscription.
 - 2.6.1 design: an expense counts as tracked when its normalized item contains a subscription's name (or the subscription name contains the cleaned item name); ended subscriptions count too. `subGuessName` strips a date, a trailing "till/until/to/expires…" and words like annual/monthly. `guessSub`: yearly if those words appear or the date in the text is >200 days away; next = date in the text if today or later, else paid date plus cycles until not in the past. Only the last 400 days, one row per name, max 12. Auto-debit stays at its default (on); she checks it.
 - **2.6.2 (PR #10) is live** (merged 2026-11-23). Ask if the rename worked: she taps ✎ beside GCash in Budget and income and types GCash/Maya.
 - Small 2.6.1 gap seen in her screenshot: `subGuessName` does not strip numeric dates like "till 11/25" (name stayed "Claude max till 11/25"); `SUB_DATE_RE` only knows "Nov 12, 2027" and YYYY-MM-DD. Offer to fix if she wants.
-- **Still unanswered (asked 2026-11-23):** the 2.6.0 iPhone checks below (0-4), plus whether Track on HBO Max and the GCash → GCash/Maya rename worked. Ask these first in a new chat.
+- *(Answered 2026-12-22, see top of this section.)* Previously unanswered (asked 2026-11-23): the 2.6.0 iPhone checks below (0-4), plus whether Track on HBO Max and the GCash → GCash/Maya rename worked. Ask these first in a new chat.
 - 2.6.0 is live (merged 2026-11-22). Ask, after she has reopened the app: (0) does Add to Calendar on a subscription open the iPhone "Add to Calendar" sheet (or land in Files, where tapping it adds it)? If it does neither, switch `subCalendarFile` to `navigator.share` with a text/calendar File or a data: URL. (1) does About show 2.6.0, and are the new categories in the form? (2) does the + button open the form and does the keyboard come up? (3) does "Save to Files or iCloud" appear in Tools and backup, and does the file arrive in Files? (4) does typing a price in yen on a trip work?
 - Her Japan trip runs Nov 30 to Dec 14, 2026. She has to add the trip herself in Trips, with her own exchange rate. The app has no live rates (it makes no outside requests) and Claude must not suggest a rate from memory.
 - Trip ideas not built (offer only if she asks): a budget per trip, a trip section in the PDF report, more than one currency per trip, splitting a shared cost.
@@ -126,6 +130,8 @@ Screenshots go to `/tmp/lg-shots` (phone-*.png, desktop-*.png, phone-dark-*.png)
 
 ## 8. Pitfalls learned
 - **iOS Safari date and month inputs** have a native minimum width and centred text, so they overflow cards. The fix is at the end of the 2.1 block in styles.css (`appearance:none; min-width:0`). WebKit can't be installed here, so ask for a screenshot.
+- `check_sw.py` from the skill now also checks `offline-files.json` against `VERSION` in sw.js; regenerate it with `make_offline_list.py` on every version bump.
+- The PR merge call was again blocked by auto mode on 2026-12-22 until she approved it in the chat ("Yes, merge it"). Ask first, then merge.
 - Pushing and `gh api` fail with 403 until the repo is attached with push access: call `add_repo` (owner isaymotion, repo LittleGarden, access push) first.
 - `gh pr create` fails (GraphQL is blocked). Use the REST calls in section 4. The Pages status API is also blocked, so you can't confirm a deploy; just tell her to wait.
 - In Playwright, click radio buttons inside `.seg` with `pg.check('input[...]')`, not by clicking the span (the transparent input covers it).
