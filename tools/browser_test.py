@@ -141,9 +141,8 @@ with sync_playwright() as p:
         pg.screenshot(path=f'{OUT}/{label}-transactions.png')
         # pdf
         pg.goto(URL+'#/tools'); pg.wait_for_timeout(150)
-        with ctx.expect_page() as np_: pg.click('#exportPdfBtn')
-        rp=np_.value; rp.wait_for_timeout(300); txt=rp.inner_text('body'); check(label+' pdf weekly bins','Spending by week of the month' in txt and '1–7' in txt and '29–' in txt)
-        rp.close()
+        pg.click('#previewPdfBtn'); pg.wait_for_timeout(300); rp=pg.frame_locator('#pdfViewer iframe'); txt=rp.locator('body').inner_text(); check(label+' pdf weekly bins','Spending by week of the month' in txt and '1–7' in txt and '29–' in txt)
+        pg.click('#pdfViewerClose'); check(label+' pdf preview closes',not pg.is_visible('#pdfViewer') and len(ctx.pages)==1)
         pg.screenshot(path=f'{OUT}/{label}-tools.png',full_page=True)
 
         # ---- 2.1 features
@@ -326,9 +325,8 @@ with sync_playwright() as p:
         check(label+' income chart: '+pg.inner_text('#flowSummary'),pg.locator('#flowChart rect.flow-income').count()>=1 and pg.locator('#flowChart rect.flow-spent').count()>=1 and 'received' in pg.inner_text('#flowSummary') and 'Income' in pg.inner_text('#yearIncomeLine'))
         pg.locator('.flow-card').scroll_into_view_if_needed(); pg.screenshot(path=f'{OUT}/{label}-income-chart.png')
         pg.goto(URL+'#/tools'); pg.wait_for_timeout(150)
-        with ctx.expect_page() as np2: pg.click('#exportPdfBtn')
-        rp2=np2.value; rp2.wait_for_timeout(300); t2=rp2.inner_text('body'); check(label+' pdf has income and savings','Income and savings' in t2 and 'Savings rate' in t2 and 'Salary' in t2 and '¥1,200' in t2)
-        rp2.close()
+        pg.click('#previewPdfBtn'); pg.wait_for_timeout(300); t2=pg.frame_locator('#pdfViewer iframe').locator('body').inner_text(); check(label+' pdf has income and savings','Income and savings' in t2 and 'Savings rate' in t2 and 'Salary' in t2 and '¥1,200' in t2)
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(100); check(label+' pdf preview closes with Escape',not pg.is_visible('#pdfViewer'))
         with pg.expect_download() as dl5: pg.click('#exportJsonBtn2')
         b5=json.load(open(dl5.value.path()))
         check(label+' backup carries methods, trips, frequencies',b5['methods'][-1]=='BPI credit card' and b5['trips'][0]['name']=='Kansai' and b5['trips'][0]['rate']==0.5 and sorted(r['freq'] for r in b5['recurring'])==['monthly','weekly','yearly'])
@@ -508,6 +506,37 @@ with sync_playwright() as p:
     check('income: blank description uses the category, category kept in the form',rec['source']=='Payment for services' and rec['category']=='Payment for services' and pg.input_value('#incomeCategory')=='Payment for services')
     check('income: menu has Income and Budget',pg.locator('a[href="#/income"]').count()>=1 and 'Income' in pg.title())
     pg.screenshot(path=f'{OUT}/phone-dark-income.png',full_page=True)
+    ctx.close()
+    # ---- 2.13.1 PDF: a real file through the share sheet on a phone, a download on a computer (needs pdftotext)
+    import subprocess,base64
+    def pdf_text(path): return subprocess.run(['pdftotext','-layout',path,'-'],capture_output=True,text=True).stdout
+    m=today.strftime('%Y-%m')
+    many=[{"id":f"p{i}","date":m+'-01',"item":f"Buy {i} (50% off) \\ niño","price":1234.5,"category":cats[i%6],"notes":"Long note about this purchase that wraps. "*3 if i%7==0 else ""} for i in range(118)]
+    many+=[{"id":"pj","date":m+'-01',"item":"🍜 ラーメン Ichiran","price":480,"category":cats[1],"notes":"","fxAmount":1200,"fxCurrency":"JPY"},{"id":"pl","date":m+'-01',"item":"Xtreme","price":381652.47,"category":cats[5],"notes":"verylongnote "*36+"ENDNOTE"}]
+    inc=[{"id":"i1","date":m+'-01',"source":"Sold Kobo Libra 2","category":"Payment for goods","amount":4500}]
+    seedjs="localStorage.setItem('little-garden-expenses-v1',"+json.dumps(json.dumps(many))+");localStorage.setItem('little-garden-income-v1',"+json.dumps(json.dumps(inc))+")"
+    stub="""window.__s=[];window.__mode='ok';navigator.canShare=()=>true;navigator.share=d=>{const f=d.files[0];window.__active=navigator.userActivation.isActive;return f.arrayBuffer().then(b=>{let s='';new Uint8Array(b).forEach(x=>s+=String.fromCharCode(x));window.__s.push([f.name,f.type,btoa(s)]);if(window.__mode==='abort')throw new DOMException('x','AbortError');});};window.open=()=>{throw new Error('window.open used');};"""
+    ctx=b.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,service_workers='block',color_scheme='dark'); pg=ctx.new_page(); pg.on('pageerror',lambda e:errors.append('pdf '+str(e)))
+    pg.add_init_script(stub); pg.goto(URL); pg.evaluate(seedjs); pg.goto(URL+'#/tools'); pg.reload(); pg.wait_for_timeout(300)
+    for layout in ('spreadsheet','visual'):
+        pg.select_option('#pdfLayout',layout); pg.tap('#exportPdfBtn'); pg.wait_for_timeout(500)
+        name,typ,data=pg.evaluate("window.__s.slice(-1)[0]"); f=f'{OUT}/report-{layout}.pdf'; open(f,'wb').write(base64.b64decode(data)); t=pdf_text(f)
+        check(f'pdf {layout}: shared as a real PDF right after the tap',name==f'little-garden-report-{m}.pdf' and typ=='application/pdf' and data.startswith('JVBERi0') and pg.evaluate('window.__active') and 'shared or saved' in pg.inner_text('#pdfExportMessage'))
+        check(f'pdf {layout}: every row, accents, income, yen and the last of a long note',all(f'Buy {i} (50% off) \\ niño' in t for i in range(118)) and 'P4,500.00' in t and 'Sold Kobo Libra 2' in t and '¥1,200' in t and 'Ichiran' in t and 'ENDNOTE' in t and 'All transactions (120)' in t and 'Total for selected period' in t)
+        chk=subprocess.run(['pdfinfo',f],capture_output=True,text=True); check(f'pdf {layout}: valid file',chk.returncode==0 and not chk.stderr.strip())
+    pg.tap('#previewPdfBtn'); pg.wait_for_timeout(400); pg.screenshot(path=OUT+'/phone-dark-pdf-preview.png')
+    box=pg.locator('#pdfViewerClose').bounding_box(); check('pdf preview: Close is on screen and big enough',box['y']>=0 and box['x']>=0 and box['height']>=44 and box['width']>=44)
+    pg.evaluate("window.__mode='abort'"); pg.tap('#pdfViewerShare'); pg.wait_for_timeout(400)
+    check('pdf preview: Share works there, cancel is explained',pg.evaluate('window.__s.length')==3 and 'Nothing was shared' in pg.inner_text('#pdfViewerMessage'))
+    pg.tap('#pdfViewerClose'); check('pdf preview: Close goes back to Tools',not pg.is_visible('#pdfViewer') and pg.is_visible('#exportPdfBtn') and not pg.evaluate("document.body.classList.contains('pdf-viewer-open')"))
+    ctx.close()
+    ctx=b.new_context(viewport={'width':1280,'height':800},service_workers='block'); pg=ctx.new_page(); pg.on('pageerror',lambda e:errors.append('pdf2 '+str(e)))
+    pg.goto(URL+'#/tools'); pg.wait_for_timeout(300)
+    check('pdf: computers see Save PDF',pg.inner_text('#exportPdfBtn')=='Save PDF')
+    for per in ('week','month','year'):
+        pg.select_option('#pdfPeriod',per)
+        with pg.expect_download() as dl: pg.click('#exportPdfBtn')
+        t=pdf_text(dl.value.path()); check(f'pdf: empty {per} report downloads',dl.value.suggested_filename.endswith('.pdf') and 'No expenses recorded in this period.' in t)
     ctx.close()
     b.close()
 print('ERRORS',errors)

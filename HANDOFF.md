@@ -74,7 +74,7 @@ git -C /home/claude/littlegarden fetch --depth=1 origin dev-tools:refs/remotes/o
 git -C /home/claude/littlegarden show origin/dev-tools:tools/browser_test.py > /home/claude/browser_test.py
 git -C /home/claude/littlegarden show origin/dev-tools:tools/update_test.py > /home/claude/update_test.py
 cd /home/claude/littlegarden && (python3 -m http.server 8765 >/dev/null 2>&1 &) && sleep 1
-python3 /home/claude/browser_test.py | grep -v '^PASS'    # passing = only "ERRORS []" (293 PASS lines on 2.13.0, 286 on 2.12.0, 283 on 2.6.2 through 2.11.0; needs Pillow)
+python3 /home/claude/browser_test.py | grep -v '^PASS'    # passing = only "ERRORS []" (310 PASS lines on 2.13.1, 293 on 2.13.0, 286 on 2.12.0, 283 on 2.6.2 through 2.11.0; needs Pillow)
 pkill -f "http.server 8765"
 python3 /home/claude/update_test.py /home/claude/littlegarden   # only if sw.js or initUpdates changed: 4 PASS, "ERRORS []"
 ```
@@ -106,10 +106,12 @@ Screenshots go to `/tmp/lg-shots` (phone-*.png, desktop-*.png, phone-dark-*.png)
 | Payment method rename (✎ in Budget and income; renames list, expenses, recurring, subscriptions, last method; GCash/Maya keeps GCash colour via prefix match in `methodColor`) | Built and merged (2.6.2, PR #10). She asked for GCash → "GCash/Maya"; she does the rename herself on her phone (data is on-device). **Not confirmed** (not ticked 2026-12-22) |
 | PayPal payment method | Built and merged (2.12.0, PR #12, 2026-12-22); 3 PayPal checks in their own context at the end of the test. Not yet seen on her iPhone |
 | Income screen + 16 income categories + income pie + category in PDF | Built and merged (2.13.0, PR #13, 2026-12-22); 16 categories; 7 new checks (income steps now on `#/income`; own context at the very end). Not yet seen on her iPhone |
-| Browser test | 293 checks on 2.13.0, all pass, check_sw PASS (2026-12-22); 286 checks on 2.12.0, all pass, check_sw PASS (2026-12-22); 283 checks on 2.6.2 (rename checks at the end of the "found" context); 279 checks, all pass on 2.6.1 (2026-11-23; new "found" block in its own context at the very end); 271 on 2.6.0. Update test PASS and check_sw PASS on 2.6.1 |
+| PDF report stuck on an iPhone screen with no exit, no share sheet (her bug report 2026-12-22) | Built in 2.13.1, **PR #14 open, waiting for her "merge"** (check whether it is merged). Share PDF makes a real file (`js/pdf.js`) and opens the share sheet; Preview opens in the app with Close. Not yet confirmed on her iPhone |
+| Browser test | 310 checks on 2.13.1 (needs `pdftotext`/`pdfinfo`), all pass, update test and check_sw PASS (2026-12-22); 293 checks on 2.13.0, all pass, check_sw PASS (2026-12-22); 286 checks on 2.12.0, all pass, check_sw PASS (2026-12-22); 283 checks on 2.6.2 (rename checks at the end of the "found" context); 279 checks, all pass on 2.6.1 (2026-11-23; new "found" block in its own context at the very end); 271 on 2.6.0. Update test PASS and check_sw PASS on 2.6.1 |
 
 ## 7. Next steps
 - **Answered 2026-12-22:** on her iPhone, Add to Calendar (.ics), the + button with keyboard, Save to Files or iCloud, yen price on a trip, Track on HBO Max, 📱 Gadgets in the list, About showing December 2026, and the 2.5.0 categories all WORK. She did not tick the GCash → GCash/Maya rename, so it is unconfirmed (she may not have tried it): ask once.
+- **First:** is PR #14 (2.13.1, PDF share sheet) merged? If not, ask her, then merge. Then ask whether Share PDF opens the share sheet on her iPhone and whether Close works in Preview.
 - Ask whether PayPal shows in the payment method box after she reopens the app.
 - **2.13.0 is live** (PR #13). Ask whether the Income screen shows on her iPhone and whether her old income landed in sensible categories. `renderPie` now takes a 5th argument for the centre label ("TOTAL SPENT" by default, "RECEIVED" for income).
 - 2.6.1 design: an expense counts as tracked when its normalized item contains a subscription's name (or the subscription name contains the cleaned item name); ended subscriptions count too. `subGuessName` strips a date, a trailing "till/until/to/expires…" and words like annual/monthly. `guessSub`: yearly if those words appear or the date in the text is >200 days away; next = date in the text if today or later, else paid date plus cycles until not in the past. Only the last 400 days, one row per name, max 12. Auto-debit stays at its default (on); she checks it.
@@ -121,13 +123,14 @@ Screenshots go to `/tmp/lg-shots` (phone-*.png, desktop-*.png, phone-dark-*.png)
 - Known limits she was told about, if she asks: income is not in the category trend chart (it has its own chart); custom payment methods get an automatic colour.
 - Pay me ideas not built (offer only if she asks): more accounts, reordering, auto-cropping the QR from a full screenshot.
 - Other apps menu group: `SHOW_OTHER_APPS` is false in `data/app-meta.js`, as in her other apps. Turn it on only when she interlinks them all.
-- The next version is 2.13.1 for a fix or 2.14.0 for a feature (check `data/app-meta.js` on `main` first, in case another chat released since).
+- The next version is 2.13.2 for a fix or 2.14.0 for a feature (check `data/app-meta.js` on `main` first, in case another chat released since).
 - Ko-fi checks were added to the browser test in 2.5.0.
 - Subscriptions design (her choices, 2026-11-22): own screen; auto-debit adds the payment by itself with Undo; Add to Calendar for real phone notifications (the app has no server, so no push); monthly/yearly recurring items in Subscriptions moved over once as paid by hand (weekly/quarterly ones stay in Recurring). New and edited dates must be today or later (the input has `min`), so nothing is back-filled by surprise. Undo of an auto-debit removes the payment but keeps the date moved on (otherwise it would be re-added); Undo of Renewed also restores the date.
 - Subscription ideas not built (offer only if she asks): quarterly cycle, free-trial end dates, price-change history, a subscriptions section in the PDF report.
 - Category ideas offered 2026-11-21 that she did NOT pick (offer only if she asks): Insurance, Loan/credit card payments, Family support/padala, Fitness & sports.
 
 ## 8. Pitfalls learned
+- **Never use `window.open` or a print dialog** as part of a feature: an installed iPhone app shows the new window with no close button. PDF report (2.13.1): `buildReport()` in app.js returns `{html, data, label, name}`; `html` feeds the preview (`#pdfViewer`, a `<dialog>` with a sandboxed iframe), `data` feeds `LittleGardenPdf.build()` in `js/pdf.js`, a small PDF writer with no library. A new report section must be added to both. It must stay synchronous so `navigator.share` follows the tap. Helvetica has no peso sign, so it is a P with two drawn lines (copied text reads "P4,500.00"); emoji and Japanese are placed as small pictures. Computers (mouse) get a download, button "Save PDF"; phones "Share PDF".
 - **iOS Safari date and month inputs** have a native minimum width and centred text, so they overflow cards. The fix is at the end of the 2.1 block in styles.css (`appearance:none; min-width:0`). WebKit can't be installed here, so ask for a screenshot.
 - `check_sw.py` from the skill now also checks `offline-files.json` against `VERSION` in sw.js; regenerate it with `make_offline_list.py` on every version bump.
 - The PR merge call was again blocked by auto mode on 2026-12-22 until she approved it in the chat ("Yes, merge it"). Ask first, then merge. Right after a push, the merge call can return 405 "not mergeable" while GitHub is still computing; wait ~20 s and retry.
