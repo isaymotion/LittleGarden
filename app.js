@@ -274,7 +274,8 @@
     $("exportJsonBtn").addEventListener("click",exportJSON);
     $("exportJsonBtn2").addEventListener("click",exportJSON);
     $("exportCsvBtn").addEventListener("click",exportCSV);
-    $("exportPdfBtn").addEventListener("click",exportPDFReport);
+    $("exportPdfBtn").addEventListener("click",()=>sendPdf(false));$("previewPdfBtn").addEventListener("click",previewPdf);
+    if(!canSharePdf)$("exportPdfBtn").textContent="Save PDF";
     $("pdfPeriod").addEventListener("change",updatePdfPeriodControls);
     $("importFile").addEventListener("change",importFile);
 
@@ -783,7 +784,7 @@
     if(!items.length)return '<p class="muted">No spending to chart for this period.</p>';
     return items.map(item=>`<div class="bar-row"><span class="bar-label">${pdfEscape(item.name)}</span><span class="bar-track"><i style="width:${total?Math.max(0,Math.min(100,item.value/total*100)):0}%"></i></span><strong>${money(item.value)}</strong><small>${total?(item.value/total*100).toFixed(1):"0.0"}%</small></div>`).join("");
   }
-  function pdfTrendRows(range,rows){
+  function pdfTrendValues(range,rows){
     let bins=[];
     if(range.period==="year"){
       bins=Array.from({length:12},(_,i)=>({label:new Date(Number(range.start.slice(0,4)),i,1).toLocaleDateString("en-PH",{month:"short"}),start:`${range.start.slice(0,4)}-${String(i+1).padStart(2,"0")}-01`,end:isoDate(new Date(Number(range.start.slice(0,4)),i+1,0))}));
@@ -797,12 +798,13 @@
     }
     const values=bins.map(bin=>({...bin,value:sum(rows.filter(e=>e.date>=bin.start&&e.date<=bin.end))}));
     const max=Math.max(1,...values.map(v=>v.value));
-    return values.map(v=>`<div class="trend-row"><span>${pdfEscape(v.label)}</span><span class="trend-track"><i style="width:${v.value/max*100}%"></i></span><strong>${money(v.value)}</strong></div>`).join("");
+    return values.map(v=>({label:v.label,value:v.value,part:v.value/max}));
   }
-  function exportPDFReport(){
-    const message=$("pdfExportMessage");
-    message.textContent="";
-    try{
+  function pdfTrendRows(range,rows){
+    return pdfTrendValues(range,rows).map(v=>`<div class="trend-row"><span>${pdfEscape(v.label)}</span><span class="trend-track"><i style="width:${v.part*100}%"></i></span><strong>${money(v.value)}</strong></div>`).join("");
+  }
+  /* Works out the report once and returns it twice: html for the preview screen, data for the PDF file (js/pdf.js). */
+  function buildReport(){
       const range=getPdfDateRange();
       const rows=expenses.filter(e=>e.date>=range.start&&e.date<=range.end).sort((a,b)=>a.date.localeCompare(b.date)||a.item.localeCompare(b.item));
       const total=sum(rows),count=rows.length,average=count?total/count:0;
@@ -867,27 +869,65 @@
         table{width:100%;border-collapse:collapse;font-size:8.5pt}th,td{padding:8px 9px;border:1px solid var(--line);text-align:left;vertical-align:top}th{background:#e9f0df;color:#284c37;font-weight:700}thead{display:table-header-group}.amount{text-align:right;white-space:nowrap}.swatch{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px}.description-cell{min-width:160px}.description-cell small{display:block;color:var(--muted);margin-top:3px;white-space:pre-wrap}.empty-row{text-align:center;color:var(--muted);padding:20px}
         .total-row td{font-weight:700;background:#f3f6ef}.notes{font-size:8.5pt;color:var(--muted);margin-top:18px}.footer{border-top:1px solid var(--line);margin-top:24px;padding-top:10px;color:var(--muted);font-size:8pt;display:flex;justify-content:space-between;gap:12px}
         .visual .report-section h2{color:var(--deep)}.spreadsheet .masthead{padding-bottom:12px}.spreadsheet .metrics{gap:0;border:1px solid var(--line)}.spreadsheet .metric{border-radius:0;border:0;border-right:1px solid var(--line);background:#f4f7f1}.spreadsheet .metric:last-child{border-right:0}
-        .print-hint{font-size:9pt;color:var(--muted);margin:0 0 18px}
         @page{size:auto;margin:13mm}
-        @media print{body{background:white;font-size:9pt}.report{max-width:none;margin:0;padding:0;border:0;box-shadow:none}.no-print{display:none!important}.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.report-section{break-inside:auto}.chart-panel,.insight,.metric{break-inside:avoid}table{page-break-inside:auto}tr{break-inside:avoid;page-break-inside:avoid}thead{display:table-header-group}.masthead{break-inside:avoid}.footer{break-inside:avoid}a{color:inherit;text-decoration:none}}
-        @media screen and (max-width:640px){.report{margin:0;padding:16px;border:0}.masthead{display:block}.period{text-align:left;margin-top:14px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.two-col{grid-template-columns:1fr}.bar-row{grid-template-columns:minmax(90px,1fr) minmax(50px,1fr) auto}.bar-row small{display:none}table{font-size:8pt}th,td{padding:6px 5px}.description-cell{min-width:120px}}
+        @media print{body{background:white;font-size:9pt}.report{max-width:none;margin:0;padding:0;border:0;box-shadow:none}.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.report-section{break-inside:auto}.chart-panel,.insight,.metric{break-inside:avoid}table{page-break-inside:auto}tr{break-inside:avoid;page-break-inside:avoid}thead{display:table-header-group}.masthead{break-inside:avoid}.footer{break-inside:avoid}a{color:inherit;text-decoration:none}}
+        @media screen and (max-width:640px){.report{margin:0;padding:16px;border:0}.masthead{display:block}.period{text-align:left;margin-top:14px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.spreadsheet .metric:nth-child(2n){border-right:0}.spreadsheet .metric:nth-child(n+3){border-top:1px solid var(--line)}.two-col{grid-template-columns:1fr}.bar-row{grid-template-columns:minmax(90px,1fr) minmax(50px,1fr) auto}.bar-row small{display:none}table{font-size:8pt}th,td{padding:6px 5px}.description-cell{min-width:120px}}
         </style></head><body><main class="report ${visual?"visual":"spreadsheet"}">
         <header class="masthead"><div class="brandline"><div class="leaf">❀</div><div><p class="eyebrow">Little Garden · Expense Tracker</p><h1>${visual?"Spending in Bloom":"Expense Report"}</h1><div class="subtitle">${visual?"A thoughtful look at your money":"Personal spending statement"}</div></div></div><div class="period"><strong>${pdfEscape(range.label)}</strong><span>${pdfEscape(pdfDateLabel(range.start))} – ${pdfEscape(pdfDateLabel(range.end))}</span><span>Generated ${pdfEscape(new Date().toLocaleDateString("en-PH",{month:"short",day:"numeric",year:"numeric"}))}</span></div></header>
         <div class="metrics"><div class="metric"><span>Total spent</span><strong>${money(total)}</strong></div><div class="metric"><span>Transactions</span><strong>${count}</strong></div><div class="metric"><span>Days with expenses</span><strong>${new Set(rows.map(e=>e.date)).size}</strong></div><div class="metric"><span>Average per transaction</span><strong>${money(average)}</strong></div></div>
         ${incomeSection}${categorySection}${chartSection}${insightSection}
         <section class="report-section"><h2>All transactions <span class="subtitle">(${count})</span></h2><table><thead><tr><th>Date</th><th>Description / notes</th><th>Category</th><th class="amount">Amount (PHP)</th></tr></thead><tbody>${pdfTableRows(rows)}</tbody><tfoot><tr class="total-row"><td colspan="3">Total for selected period</td><td class="amount">${money(total)}</td></tr></tfoot></table></section>
         <p class="notes">Amounts are shown in Philippine pesos (PHP). This report includes all saved transactions dated within the selected period. Your records remain stored locally in your browser.</p><footer class="footer"><span>Little Garden · Better spending, brighter days.</span><span>${pdfEscape(range.start)} to ${pdfEscape(range.end)}</span></footer>
-        <p class="print-hint no-print">Use your browser’s Print command, then choose “Save as PDF” (wording varies by device).</p>
         </main></body></html>`;
-      const printWindow=window.open("","_blank");
-      if(!printWindow){message.textContent="Your browser blocked the report window. Allow pop-ups for this app, then try again.";return;}
-      printWindow.document.open();printWindow.document.write(htmlDoc);printWindow.document.close();
-      let didPrint=false;
-      const triggerPrint=()=>{if(didPrint)return;didPrint=true;try{printWindow.focus();printWindow.print();}catch(err){console.warn("Print dialog could not open automatically",err);}};
-      printWindow.addEventListener("load",()=>setTimeout(triggerPrint,350),{once:true});
-      setTimeout(triggerPrint,900);
-      message.textContent="Your report is ready. In the print dialog, choose Save as PDF.";
-    }catch(err){message.textContent=err.message||"Could not prepare the PDF report.";}
+      const share=v=>`${total?(v/total*100).toFixed(1):"0.0"}%`;
+      const data={visual,title:visual?"Spending in Bloom":"Expense Report",subtitle:visual?"A thoughtful look at your money":"Personal spending statement",label:range.label,start:range.start,end:range.end,
+        dates:`${pdfDateLabel(range.start)} – ${pdfDateLabel(range.end)}`,generated:`Generated ${pdfDateLabel(localDate())}`,total:money(total),
+        metrics:[["Total spent",money(total)],["Transactions",String(count)],["Days with expenses",String(new Set(rows.map(e=>e.date)).size)],["Average per transaction",money(average)]],
+        income:incomeRows.length?{metrics:[["Income received",money(received)],["Spent",money(total)],[kept>=0?"Left after spending":"Spent beyond income",money(Math.abs(kept))],["Savings rate",kept>=0?(kept/received*100).toFixed(1)+"%":"—"]],rows:incomeRows.map(r=>[pdfDateLabel(r.date),r.source,incomeCat(r.category).name,money(r.amount)]),total:money(received)}:null,
+        categories:includeCharts?usedCategories.map(c=>({name:c.name,color:c.color,part:total?c.value/total:0,amount:money(c.value),share:share(c.value)})):null,
+        trend:includeCharts?{title:range.period==="week"?"Daily spending":range.period==="month"?"Spending by week of the month":"Monthly spending trend",unit:range.period==="week"?"Day":range.period==="month"?"Days":"Month",rows:pdfTrendValues(range,rows).map(v=>({label:v.label,part:v.part,amount:money(v.value)}))}:null,
+        insights:includeInsights?[["Top category",topCategory?topCategory.name:"No spending yet",topCategory?money(topCategory.value):"—"],["Largest transaction",largest?largest.item:"No transactions",largest?`${money(largest.price)} · ${pdfDateLabel(largest.date)}`:"—"],["Average per transaction",money(average),`${count} transaction${count===1?"":"s"}`],["Compared with previous period",change===null?(total>0?"New activity":"—"):`${change>0?"+":""}${change.toFixed(1)}%`,`${comparisonLabel} · ${money(previousTotal)}`]]:null,
+        rows:rows.map(e=>[pdfDateLabel(e.date),{s:e.item,small:e.notes},e.category,{s:money(e.price),small:e.fxAmount?fxMoney(e.fxAmount,e.fxCurrency):""}])};
+      const stamp=range.period==="year"?range.label:range.period==="month"?range.start.slice(0,7):`week-of-${range.start}`;
+      return {html:htmlDoc,data,label:range.label,name:`little-garden-report-${stamp}.pdf`};
+  }
+  /* PDF report (version 2.13.1): a real file made on the device. Phones and tablets get the share sheet, computers a download.
+     Never use window.open or a print dialog as the way out of here: an installed iPhone app has no close button on a new window. */
+  const canSharePdf = (() => { try { return !!(navigator.canShare && navigator.share && !window.matchMedia("(hover: hover) and (pointer: fine)").matches && navigator.canShare({files:[new File(["%PDF"],"report.pdf",{type:"application/pdf"})]})); } catch(e) { return false; } })();
+  let pdfReport = null;
+  function pdfSay(text){ $("pdfExportMessage").textContent=text;const m=$("pdfViewerMessage");if(m)m.textContent=text; }
+  function sendPdf(fromPreview){
+    pdfSay("");
+    try{
+      const report=fromPreview&&pdfReport||buildReport(),file=new File([LittleGardenPdf.build(report.data)],report.name,{type:"application/pdf"});
+      const download=()=>{const url=URL.createObjectURL(file),a=document.createElement("a");a.href=url;a.download=report.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);pdfSay(`Saved as ${report.name}.`);};
+      if(!canSharePdf){download();return;}
+      // share() has to follow the tap directly, so everything above is synchronous
+      let sharing;try{sharing=navigator.share({files:[file]});}catch(e){sharing=Promise.reject(e);}
+      sharing.then(()=>pdfSay("Done. Your PDF was shared or saved."))
+        .catch(err=>pdfSay(err&&err.name==="AbortError"?"Nothing was shared. Tap Share PDF to try again.":"The share sheet did not open. Please tap Share PDF once more."));
+    }catch(err){pdfSay(err.message||"Could not prepare the PDF report.");}
+  }
+  /* Preview inside the app, with Close always in reach. A <dialog> keeps the focus inside and closes with Escape. */
+  function pdfViewer(){
+    let v=$("pdfViewer");if(v)return v;
+    v=document.createElement("dialog");v.id="pdfViewer";v.className="pdf-viewer";v.setAttribute("aria-labelledby","pdfViewerTitle");
+    v.innerHTML=`<div class="pdf-viewer__bar"><button class="pdf-viewer__btn" id="pdfViewerClose" type="button">✕ Close</button><h2 id="pdfViewerTitle"></h2><button class="pdf-viewer__btn pdf-viewer__btn--go" id="pdfViewerShare" type="button">${canSharePdf?"Share PDF":"Save PDF"}</button></div><p class="pdf-viewer__msg" id="pdfViewerMessage" role="status" aria-live="polite"></p><iframe class="pdf-viewer__page" title="Report preview" sandbox="allow-same-origin"></iframe>`;
+    document.body.appendChild(v);
+    $("pdfViewerClose").addEventListener("click",()=>v.close());
+    $("pdfViewerShare").addEventListener("click",()=>sendPdf(true));
+    v.addEventListener("keydown",e=>e.stopPropagation());   // the app's own shortcuts stay quiet behind it
+    v.addEventListener("close",()=>{document.body.classList.remove("pdf-viewer-open");v.querySelector("iframe").srcdoc="";pdfReport=null;});
+    v.querySelector("iframe").addEventListener("load",e=>{const doc=e.target.contentDocument;if(doc)doc.addEventListener("keydown",k=>{if(k.key==="Escape"&&v.open)v.close();});});
+    window.addEventListener("hashchange",()=>{if(v.open)v.close();});
+    return v;
+  }
+  function previewPdf(){
+    try{
+      const report=buildReport(),v=pdfViewer();pdfReport=report;pdfSay("");
+      $("pdfViewerTitle").textContent=report.label;v.querySelector("iframe").srcdoc=report.html;
+      document.body.classList.add("pdf-viewer-open");v.showModal();
+    }catch(err){document.body.classList.remove("pdf-viewer-open");pdfSay(err.message||"Could not prepare the PDF report.");}
   }
 
   async function importFile(event){

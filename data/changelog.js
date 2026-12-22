@@ -5,6 +5,13 @@
    and "Latest version" in the footer of index.html. */
 window.APP_CHANGELOG = [
   {
+    version: '2.13.1', date: '2026-12-22', title: 'PDF reports now open the share sheet',
+    items: [
+      { type: 'correction', text: 'On an iPhone, the PDF report opened a screen with no way out and no share sheet. Share PDF now makes a real PDF file and opens the share sheet, so you can send it or choose Save to Files. On a computer it is saved as a download.', href: '#/tools' },
+      { type: 'feature', text: 'Preview shows the report inside the app first, with a Close button always at the top.', href: '#/tools' }
+    ]
+  },
+  {
     version: '2.13.0', date: '2026-12-22', title: 'Income gets its own screen and categories',
     items: [
       { type: 'feature', text: 'Income now has its own screen in the menu. Pick a category for each amount you receive: Salary, Payment for goods, Payment for services, Remittance, Bonus & 13th month, Allowance & honorarium, Refunds & reimbursements, Interest & investments, Rental income, Gifts, Business income, Side hustle, Government aid (ayuda), Loan received, Sale of property or Other income. The description is now optional.', href: '#/income' },
