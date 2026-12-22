@@ -16,10 +16,15 @@
     {name:"Interest & investments",icon:"📈",color:"#6f9a8d",words:/interest|dividend|invest|stock|fund|mp2|time deposit|crypto/},
     {name:"Rental income",icon:"🏠",color:"#b9a04a",words:/rent|lease|tenant|airbnb/},
     {name:"Gifts",icon:"🎁",color:"#df9fc0",words:/gift|regalo|aguinaldo|ampao|angpao|birthday|christmas money/},
+    {name:"Business income",icon:"🏪",color:"#c47fa5",words:/business|store|sari-sari|shop|profit|tindahan/},
+    {name:"Side hustle",icon:"✨",color:"#e5a58e",words:/side hustle|sideline|raket|gig|extra job|moonlight/,first:true},
+    {name:"Government aid (ayuda)",icon:"🏛️",color:"#8099c5",words:/ayuda|dswd|4ps|tupad|gsis|sss|pension|government|gov't|philhealth/},
+    {name:"Loan received",icon:"🤝",color:"#a6b9a0",words:/loan|utang|borrow|hiram|lend/,first:true},
+    {name:"Sale of property",icon:"🔑",color:"#b08a63",words:/(sold|sale of|selling) (the |my |our )?(house|lot|land|condo|car|property|unit)|property sale/,first:true},
     {name:"Other income",icon:"🌱",color:"#a9b0a2",words:null}
   ];
   const incomeCat = name => INCOME_CATEGORIES.find(c=>c.name===name) || INCOME_CATEGORIES[INCOME_CATEGORIES.length-1];
-  const guessIncomeCat = text => { const t=String(text||"").toLowerCase(); return (INCOME_CATEGORIES.find(c=>c.words&&c.words.test(t))||INCOME_CATEGORIES[INCOME_CATEGORIES.length-1]).name; };
+  const guessIncomeCat = text => { const t=String(text||"").toLowerCase(); return ([...INCOME_CATEGORIES.filter(c=>c.first),...INCOME_CATEGORIES.filter(c=>!c.first)].find(c=>c.words&&c.words.test(t))||INCOME_CATEGORIES[INCOME_CATEGORIES.length-1]).name; };
   const methodColors = {"Cash":"#80a878","GCash":"#8099c5","Card":"#d98d8b","Bank transfer":"#e7b66c","PayPal":"#5c7fb0","Other":"#b7a2d3","Not set":"#a9b0a2"};
   const METHOD_PALETTE = ["#79b9c0","#c59b75","#df9fc0","#9a8ab8","#b9a04a","#e5a58e","#a6b9a0","#c47fa5"];
   const FREQS = {monthly:"Monthly",weekly:"Weekly",quarterly:"Every 3 months",yearly:"Yearly"};
