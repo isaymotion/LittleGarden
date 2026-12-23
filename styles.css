@@ -805,3 +805,59 @@ body.pdf-viewer-open{overflow:hidden}
 .pdf-viewer__msg{flex:none;margin:0;padding:8px 14px;background:#e9f0df;color:#284c37;font-size:.88rem;text-align:center}
 .pdf-viewer__msg:empty{display:none}
 .pdf-viewer__page{flex:1;min-height:0;width:100%;border:0;background:#fff}
+
+/* ---------- Navigation (Dec 2026 refresh, as in Stahl 34.5.0): calm top bar, Display sheet, More sheet, hub home ---------- */
+.search-btn,.search__cancel{display:none}
+.sheet__grip{display:none}
+.sheet__head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.sheet__title{margin:0;font:800 1.1rem/1.2 var(--sans)}
+.sheet__done{min-height:36px;padding:0 14px}
+.text-size-panel .seg+.text-size-panel__title{margin-top:16px}
+.text-size-panel .seg+.skins,.text-size-panel .seg+div{margin-top:16px}
+button.nav-item{width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.nav-item__aa{width:20px;flex-shrink:0;text-align:center;font:800 .95rem/1 var(--sans);letter-spacing:-.02em}
+.nav-item__aa small{font-size:.7em;font-weight:inherit}
+.nav-group--more{border-top:1px solid var(--rule);padding-top:8px}
+
+@media (max-width:999px){
+  .tabbar{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}
+  .tabbar .is-active::before{display:none}
+  .tabbar__ico{position:relative;width:56px;height:30px;border-radius:15px;display:grid;place-items:center}
+  .tabbar .is-active{color:var(--ink);font-weight:700}
+  .tabbar .is-active .tabbar__ico{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent)}
+  .tabbar .badge{top:-3px;left:auto;right:4px}
+}
+
+@media (max-width:720px){
+  .topbar__inner{flex-wrap:nowrap;min-height:56px;padding-top:6px;padding-bottom:6px;gap:4px}
+  .menu-btn{display:grid}
+  .collapse-btn,.theme-btn{display:none!important}
+  .topbar .menu-btn{width:40px}
+  .search{display:none}
+  .search-btn{display:grid}
+  .topbar .icon-btn{border:0;border-radius:12px;width:44px;height:44px}
+  .topbar .icon-btn svg{width:22px;height:22px}
+  .hist-btn{border:0;background:rgba(255,255,255,.08);width:40px;height:40px}
+  .brand{flex:1 1 auto;min-width:0;margin-left:4px;gap:9px}
+  .brand img{width:30px;height:30px;border-radius:8px}
+  .brand__sub{display:none}
+  .brand__name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:1.15rem}
+  body.search-open .topbar{z-index:97}
+  body.search-open .search{display:flex;align-items:center;gap:6px;position:fixed;left:0;right:0;top:0;z-index:96;max-width:none;margin:0;background:var(--night);padding:calc(var(--sat) + 8px) 8px 8px 12px}
+  body.search-open .search input{flex:1;height:44px;font-size:1.05rem}
+  body.search-open .search__icon{left:24px;top:calc(50% + var(--sat) / 2)}
+  body.search-open .search__kbd{display:none}
+  body.search-open .search__cancel{display:block;border:0;background:none;color:var(--night-ink);font:600 1rem/1 var(--sans);padding:0 8px;min-height:44px;cursor:pointer}
+  .text-size-panel{top:auto;bottom:0;left:0;right:0;width:auto;max-height:85vh;overflow:auto;border-radius:20px 20px 0 0;border-bottom:0;padding:8px 18px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:0 0 0 100vmax rgba(0,0,0,.45);z-index:98}
+  .sheet__grip{display:block;width:40px;height:5px;border-radius:3px;background:var(--rule);margin:0 auto 10px}
+  .sidenav,.nav-collapsed .sidenav{top:auto;left:0;right:0;bottom:0;width:auto;max-height:82vh;border-right:0;border-radius:20px 20px 0 0;transform:translateY(105%);padding-top:0;padding-bottom:env(safe-area-inset-bottom,0px)}
+  .sidenav,.nav-collapsed .sidenav{visibility:hidden;transition:transform .25s cubic-bezier(.2,.7,.2,1),visibility 0s linear .25s}
+  body.drawer-open .sidenav{transform:none;box-shadow:0 -12px 40px rgba(0,0,0,.3);visibility:visible;transition:transform .25s cubic-bezier(.2,.7,.2,1)}
+  .sidenav__head{border-radius:20px 20px 0 0}
+}
+.text-size-panel .seg label:has(input[name="panelTheme"]){flex:1 1 auto}
+.text-size-panel .seg input[name="panelTheme"]+span{white-space:nowrap}
+.sheet__done{border:1px solid var(--rule);border-radius:18px;background:none;color:var(--ink);font:600 .95rem/1 var(--sans);cursor:pointer}
+.welcome-banner{max-height:190px}
+@media (max-width:720px){.welcome-banner{max-height:120px}}
+@media (max-width:720px){.brand__name{font-size:1rem!important}.brand{margin-left:2px!important;gap:7px!important}}

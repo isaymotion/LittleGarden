@@ -50,8 +50,10 @@
 <svg aria-hidden="true" class="search__icon" viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" fill="none" r="5.5" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-linecap="round" stroke-width="2"/></svg>
 <input autocomplete="off" id="q" placeholder="Search your expenses" spellcheck="false" type="search"/>
 <kbd aria-hidden="true" class="search__kbd">/</kbd>
+<button class="search__cancel" id="search-cancel" type="button">Cancel</button>
 </div>
-<button aria-controls="textSizePanel" aria-expanded="false" aria-label="Text size" class="icon-btn text-size-btn" id="textSizeBtn" title="Text size" type="button"><span aria-hidden="true">A<small>A</small></span></button>
+<button aria-controls="q" aria-label="Search" class="icon-btn search-btn" id="search-btn" title="Search" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+<button aria-controls="textSizePanel" aria-expanded="false" aria-label="Display: text size, theme and colour" class="icon-btn text-size-btn" id="textSizeBtn" title="Display" type="button"><span aria-hidden="true">A<small>A</small></span></button>
 <button aria-label="Theme: Match device" class="icon-btn theme-btn" id="theme-btn" title="Theme: Match device" type="button"></button>
 </div>
 </header>
@@ -415,10 +417,10 @@
 </div>
 
 <nav aria-label="Quick navigation" class="tabbar">
-<a data-tab="home" href="#/"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg><span>Home</span></a>
-<a data-tab="transactions" href="#/transactions"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Transactions</span></a>
-<a data-tab="insights" href="#/insights"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg><span>Insights</span></a>
-<button aria-controls="sidenav" aria-expanded="false" data-tab="menu" id="tab-menu" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span><span class="badge" data-badge="news" hidden=""></span></button>
+<a data-tab="home" href="#/"><span class="tabbar__ico"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg></span><span>Home</span></a>
+<a data-tab="transactions" href="#/transactions"><span class="tabbar__ico"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></span><span>Transactions</span></a>
+<a data-tab="insights" href="#/insights"><span class="tabbar__ico"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg></span><span>Insights</span></a>
+<button aria-controls="sidenav" aria-expanded="false" data-tab="menu" id="tab-menu" type="button"><span class="tabbar__ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg><span class="badge" data-badge="news" hidden=""></span></span><span>More</span></button>
 </nav>
 
 <button aria-expanded="false" aria-label="Add an expense" class="fab" id="fabAdd" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.6"/></svg></button>

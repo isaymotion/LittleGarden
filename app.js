@@ -2097,7 +2097,7 @@
     const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute("content",dark?"#17251d":"#315b43");
     const btn=$("theme-btn"),label=`Theme: ${THEME_NAMES[mode]}`;
     btn.innerHTML=THEME_ICONS[mode];btn.setAttribute("aria-label",label);btn.setAttribute("title",label);
-    document.querySelectorAll('input[name="theme"]').forEach(r=>{r.checked=r.value===mode;});
+    document.querySelectorAll('input[name="theme"],input[name="panelTheme"]').forEach(r=>{r.checked=r.value===mode;});
   }
   function setTheme(mode){
     if(mode!=="light"&&mode!=="dark")mode="auto";
@@ -2123,16 +2123,18 @@
   }
   function initTextSize(){
     const btn=$("textSizeBtn"),panel=document.createElement("div");
-    panel.className="text-size-panel";panel.id="textSizePanel";panel.hidden=true;panel.setAttribute("role","dialog");panel.setAttribute("aria-label","Text size");
+    panel.className="text-size-panel";panel.id="textSizePanel";panel.hidden=true;panel.setAttribute("role","dialog");panel.setAttribute("aria-label","Display");
     document.body.appendChild(panel);
     const close=()=>{if(panel.hidden)return;panel.hidden=true;btn.setAttribute("aria-expanded","false");};
     const open=()=>{
       const cur=getTextSize();
-      panel.innerHTML=`<p class="text-size-panel__title">Text size</p><div class="seg">${TEXT_SIZES.map((z,i)=>`<label><input type="radio" name="textSize" value="${z[0]}"${cur===z[0]?" checked":""}><span style="font-size:${(0.82+i*0.1).toFixed(2)}rem">${z[1]}</span></label>`).join("")}</div>${window.Skins?Skins.pickerHTML("Colour"):""}`;
+      panel.innerHTML=`<div class="sheet__grip" aria-hidden="true"></div><div class="sheet__head"><h2 class="sheet__title">Display</h2><button type="button" class="sheet__done" data-close-panel>Done</button></div><p class="text-size-panel__title">Text size</p><div class="seg">${TEXT_SIZES.map((z,i)=>`<label><input type="radio" name="textSize" value="${z[0]}"${cur===z[0]?" checked":""}><span style="font-size:${(0.82+i*0.1).toFixed(2)}rem">${z[1]}</span></label>`).join("")}</div><p class="text-size-panel__title">Theme</p><div class="seg">${[["auto","Match device"],["light","Light"],["dark","Dark"]].map(m=>`<label><input type="radio" name="panelTheme" value="${m[0]}"${getThemeMode()===m[0]?" checked":""}><span>${m[1]}</span></label>`).join("")}</div>${window.Skins?Skins.pickerHTML("Colour"):""}`;
       panel.hidden=false;btn.setAttribute("aria-expanded","true");const f=panel.querySelector("input:checked");if(f)f.focus();
     };
     btn.addEventListener("click",e=>{e.stopPropagation();if(panel.hidden)open();else close();});
-    panel.addEventListener("change",e=>{if(e.target.name==="textSize")setTextSize(e.target.value);else if(e.target.name==="skin"&&window.Skins)Skins.set(e.target.value);});
+    window.openDisplayPanel=()=>setTimeout(open,0);
+    panel.addEventListener("click",e=>{if(e.target.closest("[data-close-panel]")){close();btn.focus();}});
+    panel.addEventListener("change",e=>{if(e.target.name==="panelTheme")setTheme(e.target.value);else if(e.target.name==="textSize")setTextSize(e.target.value);else if(e.target.name==="skin"&&window.Skins)Skins.set(e.target.value);});
     document.addEventListener("click",e=>{if(!panel.hidden&&!panel.contains(e.target)&&!btn.contains(e.target))close();});
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!panel.hidden){close();btn.focus();}});
     window.addEventListener("hashchange",close);
@@ -2195,6 +2197,7 @@
     let html=groups.map(g=>`<div class="nav-group"><div class="nav-label">${escapeHTML(g.label)}</div><ul>${g.items.join("")}</ul></div>`).join("");
     const others=otherApps();
     if(others.length)html+=`<div class="nav-group"><div class="nav-label">Other apps</div><ul>${others.map(a=>`<li><a class="nav-item" href="${escapeHTML(a.href)}" target="_blank" rel="noopener">${navIcon("external")}<span>${escapeHTML(a.name)}</span><span class="sr-only"> (opens in a new tab)</span></a></li>`).join("")}</ul></div>`;
+    html+=`<div class="nav-group nav-group--more"><ul><li><button type="button" class="nav-item" data-more="display"><span class="nav-item__aa" aria-hidden="true">A<small>A</small></span><span>Display</span></button></li></ul></div>`;
     $("sidenav-body").innerHTML=html;
     document.querySelectorAll(".tabbar a[data-tab]").forEach(tab=>{
       const on=tab.dataset.tab===cur;tab.classList.toggle("is-active",on);
@@ -2207,6 +2210,7 @@
     $("nav-close").addEventListener("click",()=>{closeDrawer();$("menu-btn").focus();});
     $("nav-backdrop").addEventListener("click",closeDrawer);
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("drawer-open")){closeDrawer();$("menu-btn").focus();}});
+    $("sidenav").addEventListener("click",e=>{if(e.target.closest("[data-more]")){closeDrawer();window.openDisplayPanel();}});
     $("sidenav").addEventListener("click",e=>{const a=e.target.closest("a");if(a&&(a.getAttribute("href")===routeHash(currentRoute())||a.target==="_blank"))closeDrawer();});
     /* ---------- Sidebar button: three views on iPad and desktop ----------
        Wide screens (sidebar docked, 1000px and up): sidebar shown -> sidebar hidden -> full screen -> shown.
@@ -2424,18 +2428,24 @@
 
   /* ----- Top-bar search: works from any screen and lists the matches in Transactions ----- */
   function initSearch(){
-    const q=$("q");
+    const q=$("q"),isPhone=()=>window.matchMedia("(max-width: 720px)").matches;
+    /* Phones: the field sits behind the search icon and opens over the bar; the matches show in Transactions below it. */
+    const closeSearch=()=>document.body.classList.remove("search-open");
+    window.openSearch=()=>{if(isPhone())document.body.classList.add("search-open");q.focus();q.select();};
+    $("search-btn").addEventListener("click",window.openSearch);
+    $("search-cancel").addEventListener("click",()=>{if(q.value){q.value="";$("searchInput").value="";renderExpenses();}closeSearch();$("search-btn").focus();});
+    window.addEventListener("hashchange",()=>{if(currentRoute()!=="transactions")closeSearch();});
     q.addEventListener("input",()=>{
       if(currentRoute()==="transactions"){$("searchInput").value=q.value;renderExpenses();}
       else{setJournalFilters({query:q.value});go("transactions");}
     });
     q.addEventListener("keydown",e=>{
-      if(e.key==="Enter"){e.preventDefault();if(currentRoute()!=="transactions"){setJournalFilters({query:q.value});go("transactions");}q.blur();}
+      if(e.key==="Enter"){e.preventDefault();if(currentRoute()!=="transactions"){setJournalFilters({query:q.value});go("transactions");}q.blur();closeSearch();}
       else if(e.key==="Escape"&&q.value){e.preventDefault();q.value="";$("searchInput").value="";renderExpenses();}
     });
     document.addEventListener("keydown",e=>{
       const tag=(e.target.tagName||"").toLowerCase();
-      if(e.key==="/"&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&tag!=="input"&&tag!=="textarea"&&tag!=="select"&&!e.target.isContentEditable){e.preventDefault();q.focus();q.select();}
+      if(e.key==="/"&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&tag!=="input"&&tag!=="textarea"&&tag!=="select"&&!e.target.isContentEditable){e.preventDefault();window.openSearch();}
     });
   }
 

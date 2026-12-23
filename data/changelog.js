@@ -5,6 +5,16 @@
    and "Latest version" in the footer of index.html. */
 window.APP_CHANGELOG = [
   {
+    version: '2.14.0',
+    date: '2026-12-23',
+    title: 'Cleaner top bar',
+    items: [
+      { type: 'update', text: 'Cleaner top bar on phones, the same as the Kaplan and Stahl apps: menu, back, forward, the app name, a search button and Aa. Tap the search button to search; Cancel closes it.' },
+      { type: 'update', text: 'Light, dark and match device now sit in Aa on phones, with text size and colour.' },
+      { type: 'update', text: 'The banner on Home is slimmer, so the expense form sits higher.' }
+    ]
+  },
+  {
     version: '2.13.2',
     date: '2026-12-23',
     title: 'Clear top bar on iPhone',
