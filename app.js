@@ -2042,6 +2042,7 @@
     trips:{title:"Trips",label:"Trips",icon:"plane",group:"Your spending"},
     subscriptions:{title:"Subscriptions",label:"Subscriptions",icon:"repeat",group:"Your spending",badge:"subs"},
     tools:{title:"Tools and backup",label:"Tools and backup",icon:"tools",group:"Your data"},
+    "how-to-use":{title:"How to Use",label:"How to Use",icon:"help",group:"App"},
     "whats-new":{title:"What’s new",label:"What’s new",icon:"news",group:"App",badge:"news"},
     about:{title:"About",label:"About",icon:"info",group:"App"}
   };
@@ -2055,6 +2056,7 @@
     wallet:'<path d="M4 7a2 2 0 0 1 2-2h11v3M4 7v10a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1H6a2 2 0 0 1-2-1zM16.5 13.5h.01"/>',
     news:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h6M9 16h6"/>',
     qr:'<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 20h.01M20 14v.01"/>',
+    help:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2.9-1.2 1.8M12 16.6v.4"/>',
     info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
     repeat:'<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
     income:'<path d="M12 3v10m0 0l-4-4m4 4l4-4"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/><path d="M8 17h8"/>',
@@ -2407,6 +2409,7 @@
     const restoreY=fromHistory&&name!==scrollKey&&Object.prototype.hasOwnProperty.call(scrollMemo,name)?scrollMemo[name]:null;
     scrollKey=name;fromHistory=false;
     if(name==="whats-new")renderNews();
+    if(name==="how-to-use")$("howtoView").innerHTML=window.HowTo?HowTo.page(location.hash.split("/")[2]):"";
     if(name==="about")renderAbout();
     if(name==="budget")fillBudgetForm(true);
     if(name==="pay-me")renderPayMe();

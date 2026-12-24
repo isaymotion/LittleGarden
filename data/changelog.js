@@ -5,6 +5,14 @@
    and "Latest version" in the footer of index.html. */
 window.APP_CHANGELOG = [
   {
+    version: '2.15.0',
+    date: '2026-12-24',
+    title: 'How to Use',
+    items: [
+      { type: 'feature', text: 'New How to Use guide: short instructions for each part of the app, with a guided tour on the real screens. Find it in the menu and at the bottom of every page.', href: '#/how-to-use' }
+    ]
+  },
+  {
     version: '2.14.0',
     date: '2026-12-23',
     title: 'Cleaner top bar',

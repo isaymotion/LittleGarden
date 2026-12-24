@@ -389,13 +389,14 @@
 <div id="payMeBody"><p class="chart-subtitle">Loading your QR codes…</p></div>
 </section></div>
 <div class="page-view" data-view="whats-new" hidden="" id="newsView"></div>
+<div class="page-view" data-view="how-to-use" hidden="" id="howtoView"></div>
 <div class="page-view" data-view="about" hidden="" id="aboutView"></div>
 <div class="page-view" data-view="missing" hidden="" id="missingView"><section class="panel"><div class="empty-state"><span aria-hidden="true">🍃</span><h3>That page is not here</h3><p>The link may be old. Everything else is one tap away.</p><p><a class="button button-primary" href="#/">Go to Home</a></p></div></section></div>
 </main>
 
 <footer class="site-foot">
 <div class="site-foot__inner">
-<p class="foot-links"><a href="#/whats-new">What’s new <span class="badge" data-badge="news" hidden=""></span></a><a href="#/about">About</a><a href="#/tools">Tools and backup</a></p>
+<p class="foot-links"><a href="#/how-to-use">How to Use</a><a href="#/whats-new">What’s new <span class="badge" data-badge="news" hidden=""></span></a><a href="#/about">About</a><a href="#/tools">Tools and backup</a></p>
 <section aria-labelledby="backup-title" class="backup" id="backup">
 <div class="backup__head">
 <svg aria-hidden="true" class="backup__icon" viewBox="0 0 24 24"><path d="M12 3v11m0 0l-4-4m4 4l4-4M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
@@ -426,6 +427,8 @@
 <button aria-expanded="false" aria-label="Add an expense" class="fab" id="fabAdd" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.6"/></svg></button>
 <div aria-live="polite" class="undo-toast" hidden="" id="undoToast" role="status"><span id="undoMessage">Expense deleted.</span><button class="button button-primary hidden" id="undoTrackBtn" type="button">Track</button><button class="button button-outline" id="undoDeleteBtn" type="button">Undo</button></div>
 <script src="data/app-meta.js"></script>
+<script src="data/howto.js"></script>
+<script src="js/tour.js"></script>
 <script src="data/changelog.js"></script>
 <script src="skins.js"></script>
 <script src="js/pdf.js"></script>

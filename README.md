@@ -28,6 +28,7 @@ A mobile-first, garden-inspired monthly expense tracker for GitHub Pages. Record
 - **PWA:** manifest, app icon, install prompt where supported, and a service worker for offline app-shell caching.
 - **Quick expense entry:** the form sits directly below the garden banner, with compact mobile spacing and comfortable touch targets.
 - **Navigation shared with the other isaymotion apps:** dark top bar with ☰ menu, back/forward buttons (Alt+Left / Alt+Right), search, text size (Aa) and theme; docked sidebar on wide screens, drawer plus bottom tab bar (Home, Transactions, Insights, Menu) on phones and tablets. Each screen has its own address (`#/transactions`, `#/insights`, `#/calendar`, `#/budget`, `#/trips`, `#/subscriptions`, `#/pay-me`, `#/tools`, `#/whats-new`, `#/about`), so the browser's Back button works.
+- **How to Use** (menu > How to Use, `#/how-to-use`): short guides to each part of the app, with a guided tour on the real screens. The words and steps are in `data/howto.js`; `js/tour.js` is the shared engine and is the same file in every app.
 - **What's new page** with an unseen-changes badge, and an **About** page with theme and text size settings.
 - **Responsive garden theme:** light, dark, or match device; no third-party libraries or external runtime requests.
 
